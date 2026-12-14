@@ -1,0 +1,566 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- LOCAL TAILWIND CSS -->
+    <link rel="stylesheet" href="./output.css">
+
+    <title>FindIt - Login / Sign Up</title>
+</head>
+
+<body class="bg-[#090d1d] text-white font-sans">
+
+    <!-- ================= HEADER ================= -->
+
+    <header id="Home"
+        class="relative z-50 bg-gradient-to-br from-[#0a152e] via-[#090d1d] to-[#17102e] px-4 md:px-8 py-4 border-b border-gray-800">
+
+        <div class="flex flex-col md:flex-row items-center justify-between gap-3">
+
+            <!-- LOGO -->
+
+            <a href="index.html" class="flex items-center justify-center gap-3 shrink-0">
+
+                <img src="Logo.jpg"
+                    alt="FindIt Logo"
+                    class="w-10 h-10 md:w-12 md:h-12 rounded-xl object-cover">
+
+                <h1 class="text-xl md:text-3xl font-bold text-yellow-400">
+                    FindIt
+                </h1>
+
+            </a>
+
+            <!-- MOBILE MENU BUTTON -->
+
+            <button id="menuButton"
+                type="button"
+                aria-label="Close navigation menu"
+                aria-expanded="true"
+                aria-controls="navigation"
+                class="md:hidden flex items-center justify-center bg-yellow-400 hover:bg-yellow-300 text-black w-8 h-8 rounded-md text-xl font-bold shadow-md transition">
+
+                ☰
+
+            </button>
+
+            <!-- NAVIGATION -->
+
+            <nav id="navigation"
+                class="flex flex-col md:flex-row items-center md:items-center justify-center md:justify-end gap-1 md:gap-1 w-full md:w-auto bg-[#090F20] md:bg-transparent py-2 md:py-0 md:static shadow-none">
+
+                <a href="index.html"
+                    class="w-full md:w-auto px-4 py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    Home
+                </a>
+
+                <a href="Browse.html"
+                    class="w-full md:w-auto px-4 py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    Browse
+                </a>
+
+                <a href="Report.html"
+                    class="w-full md:w-auto px-4 py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    Report
+                </a>
+
+                <a href="Smart Matches.html"
+                    class="w-full md:w-auto px-4 py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    Smart Matches
+                </a>
+
+                <a href="Dashboard.html"
+                    class="w-full md:w-auto px-4 py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    Dashboard
+                </a>
+
+                <a href="My Reports.html"
+                    class="w-full md:w-auto px-4 py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    My Reports
+                </a>
+
+                <!-- LOGIN BUTTON -->
+
+                <a
+                    id="loginLink"
+                    href="Login.html"
+                    class="w-full md:w-auto bg-yellow-400 text-black px-5 py-2 md:py-3 rounded-xl font-bold hover:bg-yellow-300 text-center"
+                >
+                    Login / Sign up
+                </a>
+
+                <!-- LOGOUT BUTTON -->
+
+                <button
+                    id="logoutButton"
+                    type="button"
+                    class="hidden w-full md:w-auto bg-yellow-400 text-black px-5 py-2 md:py-3 rounded-xl font-bold hover:bg-yellow-300 text-center"
+                >
+                    Logout
+                </button>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <!-- ================= LOGIN / SIGN UP SECTION ================= -->
+
+    <section id="Authentication"
+        class="relative min-h-[750px] flex items-center justify-center px-5 py-16 overflow-hidden">
+
+        <!-- BACKGROUND DECORATION -->
+
+        <div class="absolute w-72 h-72 bg-yellow-400/5 rounded-full blur-3xl -top-20 -left-20"></div>
+
+        <div class="absolute w-72 h-72 bg-purple-500/5 rounded-full blur-3xl -bottom-20 -right-20"></div>
+
+
+        <div class="relative z-10 w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+
+            <!-- ================= LEFT CONTENT ================= -->
+
+            <div class="text-center lg:text-left">
+
+                <p class="text-yellow-400 font-semibold uppercase tracking-wider text-sm">
+                    WELCOME TO FINDIT
+                </p>
+
+                <h2 class="text-4xl md:text-5xl font-extrabold text-white leading-tight mt-4">
+
+                    Your Campus.
+                    <span class="text-yellow-400">Your Belongings.</span>
+
+                </h2>
+
+                <p class="text-white/60 text-base md:text-lg leading-relaxed mt-5 max-w-xl mx-auto lg:mx-0">
+
+                    Join FindIt to report lost items, share found belongings
+                    and connect with students to recover your missing items.
+
+                </p>
+
+
+                <!-- FEATURES -->
+
+                <div class="mt-8 space-y-4 text-left max-w-md mx-auto lg:mx-0">
+
+                    <div class="flex items-center gap-4">
+
+                        <div class="w-11 h-11 rounded-xl bg-[#131A35] border border-[#FACC15]/20 flex items-center justify-center text-xl shrink-0">
+                            🔐
+                        </div>
+
+                        <div>
+
+                            <h3 class="font-bold text-white">
+                                Secure Account
+                            </h3>
+
+                            <p class="text-sm text-white/50">
+                                Access your personal account.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="flex items-center gap-4">
+
+                        <div class="w-11 h-11 rounded-xl bg-[#131A35] border border-[#FACC15]/20 flex items-center justify-center text-xl shrink-0">
+                            📋
+                        </div>
+
+                        <div>
+
+                            <h3 class="font-bold text-white">
+                                Manage Your Reports
+                            </h3>
+
+                            <p class="text-sm text-white/50">
+                                Keep track of your lost and found items.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="flex items-center gap-4">
+
+                        <div class="w-11 h-11 rounded-xl bg-[#131A35] border border-[#FACC15]/20 flex items-center justify-center text-xl shrink-0">
+                            🔗
+                        </div>
+
+                        <div>
+
+                            <h3 class="font-bold text-white">
+                                Smart Matching
+                            </h3>
+
+                            <p class="text-sm text-white/50">
+                                Find possible matches for your belongings.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= AUTHENTICATION CARD ================= -->
+
+            <div class="w-full max-w-md mx-auto">
+
+                <div class="bg-[#131A35] border border-[#FACC15]/20 rounded-3xl p-6 md:p-8 shadow-2xl">
+
+
+                    <!-- FORM TABS -->
+
+                    <div class="grid grid-cols-2 bg-[#090F20] rounded-xl p-1 mb-7">
+
+                        <button type="button"
+                            id="loginTab"
+                            class="bg-yellow-400 text-black font-bold py-3 rounded-lg transition">
+
+                            Login
+
+                        </button>
+
+                        <button type="button"
+                            id="signupTab"
+                            class="text-white font-bold py-3 rounded-lg hover:bg-gray-800 transition">
+
+                            Sign Up
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- ================= LOGIN FORM ================= -->
+
+                    <form id="loginForm" class="space-y-5">
+
+                        <div>
+
+                            <h3 class="text-2xl font-extrabold text-white">
+                                Welcome Back!
+                            </h3>
+
+                            <p class="text-white/50 text-sm mt-2">
+                                Login to access your FindIt account.
+                            </p>
+
+                        </div>
+
+
+                        <!-- EMAIL -->
+
+                        <div>
+
+                            <label for="loginEmail"
+                                class="block text-sm font-semibold text-white mb-2">
+                                Email Address
+                            </label>
+
+                            <input type="email"
+                                id="loginEmail"
+                                placeholder="Enter your email"
+                                required
+                                autocomplete="email"
+                                class="w-full bg-[#090F20] border border-gray-700 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 outline-none focus:border-yellow-400 transition">
+
+                        </div>
+
+
+                        <!-- PASSWORD -->
+
+                        <div>
+
+                            <label for="loginPassword"
+                                class="block text-sm font-semibold text-white mb-2">
+                                Password
+                            </label>
+
+                            <div class="relative">
+
+                                <input type="password"
+                                    id="loginPassword"
+                                    placeholder="Enter your password"
+                                    required
+                                    autocomplete="current-password"
+                                    class="w-full bg-[#090F20] border border-gray-700 rounded-xl px-4 py-3 pr-20 text-white placeholder:text-gray-500 outline-none focus:border-yellow-400 transition">
+
+                                <button type="button"
+                                    class="togglePassword absolute right-4 top-1/2 -translate-y-1/2 text-yellow-400 text-sm font-semibold"
+                                    data-target="loginPassword">
+                                    Show
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- REMEMBER / FORGOT -->
+
+                        <div class="flex items-center justify-between gap-3 text-sm">
+
+                            <label class="flex items-center gap-2 text-white/60">
+
+                                <input type="checkbox"
+                                    id="rememberMe"
+                                    class="accent-yellow-400">
+
+                                Remember me
+
+                            </label>
+
+                            <button type="button"
+                                id="forgotPassword"
+                                class="text-yellow-400 hover:underline">
+                                Forgot Password?
+                            </button>
+
+                        </div>
+
+
+                        <!-- LOGIN BUTTON -->
+
+                        <button type="submit"
+                            class="w-full bg-yellow-400 hover:bg-yellow-300 text-black font-bold py-3 rounded-xl transition">
+                            Login to Account
+                        </button>
+
+
+                        <p class="text-center text-sm text-white/60">
+
+                            Don't have an account?
+
+                            <button type="button"
+                                id="openSignup"
+                                class="text-yellow-400 font-bold hover:underline">
+                                Sign Up
+                            </button>
+
+                        </p>
+
+                    </form>
+
+
+                    <!-- ================= SIGN UP FORM ================= -->
+
+                    <form id="signupForm" class="hidden space-y-5">
+
+                        <div>
+
+                            <h3 class="text-2xl font-extrabold text-white">
+                                Create Account
+                            </h3>
+
+                            <p class="text-white/50 text-sm mt-2">
+                                Join FindIt and manage your campus reports.
+                            </p>
+
+                        </div>
+
+
+                        <!-- FULL NAME -->
+
+                        <div>
+
+                            <label for="signupName"
+                                class="block text-sm font-semibold text-white mb-2">
+                                Full Name
+                            </label>
+
+                            <input type="text"
+                                id="signupName"
+                                placeholder="Enter your full name"
+                                required
+                                autocomplete="name"
+                                class="w-full bg-[#090F20] border border-gray-700 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 outline-none focus:border-yellow-400 transition">
+
+                        </div>
+
+
+                        <!-- EMAIL -->
+
+                        <div>
+
+                            <label for="signupEmail"
+                                class="block text-sm font-semibold text-white mb-2">
+                                Email Address
+                            </label>
+
+                            <input type="email"
+                                id="signupEmail"
+                                placeholder="Enter your email"
+                                required
+                                autocomplete="email"
+                                class="w-full bg-[#090F20] border border-gray-700 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 outline-none focus:border-yellow-400 transition">
+
+                        </div>
+
+
+                        <!-- PASSWORD -->
+
+                        <div>
+
+                            <label for="signupPassword"
+                                class="block text-sm font-semibold text-white mb-2">
+                                Password
+                            </label>
+
+                            <div class="relative">
+
+                                <input type="password"
+                                    id="signupPassword"
+                                    placeholder="Create a password"
+                                    required
+                                    minlength="8"
+                                    autocomplete="new-password"
+                                    class="w-full bg-[#090F20] border border-gray-700 rounded-xl px-4 py-3 pr-20 text-white placeholder:text-gray-500 outline-none focus:border-yellow-400 transition">
+
+                                <button type="button"
+                                    class="togglePassword absolute right-4 top-1/2 -translate-y-1/2 text-yellow-400 text-sm font-semibold"
+                                    data-target="signupPassword">
+                                    Show
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CONFIRM PASSWORD -->
+
+                        <div>
+
+                            <label for="confirmPassword"
+                                class="block text-sm font-semibold text-white mb-2">
+                                Confirm Password
+                            </label>
+
+                            <div class="relative">
+
+                                <input type="password"
+                                    id="confirmPassword"
+                                    placeholder="Confirm your password"
+                                    required
+                                    minlength="8"
+                                    autocomplete="new-password"
+                                    class="w-full bg-[#090F20] border border-gray-700 rounded-xl px-4 py-3 pr-20 text-white placeholder:text-gray-500 outline-none focus:border-yellow-400 transition">
+
+                                <button type="button"
+                                    class="togglePassword absolute right-4 top-1/2 -translate-y-1/2 text-yellow-400 text-sm font-semibold"
+                                    data-target="confirmPassword">
+                                    Show
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- TERMS -->
+
+                        <label class="flex items-start gap-2 text-sm text-white/60">
+
+                            <input type="checkbox"
+                                id="terms"
+                                required
+                                class="accent-yellow-400 mt-1">
+
+                            <span>
+                                I agree to the Terms and Conditions and Privacy Policy.
+                            </span>
+
+                        </label>
+
+
+                        <!-- SIGNUP BUTTON -->
+
+                        <button type="submit"
+                            class="w-full bg-yellow-400 hover:bg-yellow-300 text-black font-bold py-3 rounded-xl transition">
+                            Create Account
+                        </button>
+
+
+                        <p class="text-center text-sm text-white/60">
+
+                            Already have an account?
+
+                            <button type="button"
+                                id="openLogin"
+                                class="text-yellow-400 font-bold hover:underline">
+                                Login
+                            </button>
+
+                        </p>
+
+                    </form>
+
+
+                    <!-- AUTH MESSAGE -->
+
+                    <div id="authMessage"
+                        role="status"
+                        aria-live="polite"
+                        class="hidden mt-5 text-sm text-center rounded-xl px-4 py-3">
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer class="bg-[#090F20] border-t border-[#FACC15]/20 px-5 md:px-10 py-6">
+
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+
+            <p class="text-white text-sm text-center">
+                © FindIt — Smart Campus Lost & Found System
+            </p>
+
+            <div class="flex items-center gap-2 border border-[#FACC15]/40 bg-[#131A35] px-4 py-2 rounded-full">
+
+                <span class="text-xs">💾</span>
+
+                <span class="text-xs font-semibold text-[#FACC15]">
+                    Backend Connected
+                </span>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- ================= JAVASCRIPT ================= -->
+
+    <script src="auth.js"></script>
+
+</body>
+
+</html>

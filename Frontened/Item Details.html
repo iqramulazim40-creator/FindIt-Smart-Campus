@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- LOCAL TAILWIND CSS -->
+    <link rel="stylesheet" href="./output.css">
+
+    <title>Item Details | FindIt</title>
+</head>
+
+<body class="bg-[#090d1d] text-white font-sans min-h-screen">
+
+    <!-- ================= HEADER ================= -->
+
+    <header id="Home"
+        class="relative z-50 bg-black md:bg-gradient-to-br md:from-[#0a152e] md:via-[#090d1d] md:to-[#17102e] px-4 md:px-8 py-4 border-b border-gray-800">
+
+        <div class="flex flex-col md:flex-row items-center justify-between gap-3">
+
+            <!-- LOGO -->
+
+            <a href="index.html" class="flex items-center justify-center gap-3 shrink-0">
+
+                <img src="Logo.jpg" alt="FindIt Logo"
+                    class="w-10 h-10 md:w-12 md:h-12 rounded-xl object-cover">
+
+                <h1 class="text-xl md:text-3xl font-bold text-yellow-400">
+                    FindIt
+                </h1>
+
+            </a>
+
+            <!-- MOBILE MENU BUTTON -->
+
+            <button id="menuButton" type="button"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+                aria-controls="navigation"
+                class="md:hidden relative z-[60] flex items-center justify-center bg-yellow-400 hover:bg-yellow-300 text-black w-9 h-9 rounded-md text-xl font-bold shadow-md cursor-pointer">
+
+                ☰
+
+            </button>
+
+            <!-- NAVIGATION -->
+
+            <nav id="navigation"
+                class="hidden md:flex flex-col md:flex-row items-center justify-center md:justify-end gap-1 w-full md:w-auto bg-black md:bg-transparent py-2 md:py-0">
+
+                <a href="index.html"
+                    class="w-full md:w-auto px-4 py-2 md:py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    Home
+                </a>
+
+                <a href="Browse.html"
+                    class="w-full md:w-auto px-4 py-2 md:py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    Browse
+                </a>
+
+                <a href="Report.html"
+                    class="w-full md:w-auto px-4 py-2 md:py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    Report
+                </a>
+
+                <a href="Smart Matches.html"
+                    id="smartMatchesNavLink"
+                    class="hidden w-full md:w-auto px-4 py-2 md:py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    Smart Matches
+                </a>
+
+                <a href="Dashboard.html"
+                    class="w-full md:w-auto px-4 py-2 md:py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    Dashboard
+                </a>
+
+                <a href="My Reports.html"
+                    class="w-full md:w-auto px-4 py-2 md:py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    My Reports
+                </a>
+
+                <a href="Login.html"
+                    id="loginLink"
+                    class="w-full md:w-auto bg-yellow-400 text-black px-5 py-2 md:py-3 rounded-xl font-bold hover:bg-yellow-300 text-center">
+                    Login / Sign up
+                </a>
+
+                <button id="logoutButton" type="button"
+                    class="hidden w-full md:w-auto bg-yellow-400 hover:bg-yellow-300 text-black px-5 py-2 md:py-3 rounded-xl font-bold text-center">
+                    Logout
+                </button>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="max-w-7xl mx-auto px-5 md:px-10 py-10">
+
+        <!-- BACK BUTTON -->
+
+        <div class="mb-8">
+
+            <a href="Browse.html"
+                class="inline-flex items-center gap-2 text-yellow-400 hover:text-yellow-300 font-semibold transition">
+
+                ← Back to Browse
+
+            </a>
+
+        </div>
+
+
+        <!-- PAGE HEADING -->
+
+        <div class="mb-10">
+
+            <p class="text-yellow-400 font-semibold text-sm tracking-widest uppercase">
+                Find what you are looking for
+            </p>
+
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white mt-3">
+                Item Details
+            </h2>
+
+            <p class="text-white/60 mt-3 text-base">
+                View the information about this lost or found item.
+            </p>
+
+        </div>
+
+
+        <!-- ================= ERROR MESSAGE ================= -->
+
+        <div id="errorMessage"
+            class="hidden bg-[#131A35] border border-red-500/40 rounded-2xl p-6 mb-8">
+
+            <h3 class="text-xl font-bold text-red-400 mb-2">
+                Unable to Load Item
+            </h3>
+
+            <p id="errorText" class="text-white/70 text-sm leading-relaxed">
+                Something went wrong while loading item details.
+            </p>
+
+            <a href="Login.html"
+                class="inline-block mt-5 bg-yellow-400 hover:bg-yellow-300 text-black font-bold px-6 py-3 rounded-xl transition">
+
+                Login to Continue
+
+            </a>
+
+        </div>
+
+
+        <!-- ================= LOADING MESSAGE ================= -->
+
+        <div id="loadingMessage"
+            class="bg-[#131A35] border border-white/10 rounded-2xl p-10 text-center">
+
+            <div class="text-4xl mb-4">
+                ⏳
+            </div>
+
+            <h3 class="text-xl font-bold text-white">
+                Loading Item Details...
+            </h3>
+
+            <p class="text-white/50 text-sm mt-2">
+                Please wait while we fetch the item information.
+            </p>
+
+        </div>
+
+
+        <!-- ================= ITEM DETAILS ================= -->
+
+        <section id="itemDetails"
+            class="hidden grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+
+
+            <!-- ITEM IMAGE CARD -->
+
+            <div class="bg-[#131A35] border border-white/10 rounded-2xl p-5 md:p-6 shadow-xl">
+
+                <div class="relative w-full min-h-[280px] md:min-h-[380px] bg-[#090F20] rounded-xl overflow-hidden flex items-center justify-center">
+
+                    <img id="itemImage"
+                        src=""
+                        alt="Item Image"
+                        class="hidden w-full max-h-[450px] object-contain rounded-xl">
+
+                    <div id="imagePlaceholder"
+                        class="text-center p-8">
+
+                        <div class="text-6xl mb-4">
+                            📦
+                        </div>
+
+                        <p class="text-white/50 font-medium">
+                            No image available
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- IMAGE NOTE -->
+
+                <div class="mt-5 flex items-center gap-2 text-white/50 text-sm">
+
+                    <span>🔒</span>
+
+                    <p>
+                        Item information is displayed for campus users.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- ITEM INFORMATION CARD -->
+
+            <div class="bg-[#131A35] border border-white/10 rounded-2xl p-6 md:p-8 shadow-xl">
+
+                <!-- TYPE AND STATUS BADGES -->
+
+                <div class="flex flex-wrap items-center gap-3 mb-6">
+
+                    <span id="itemType"
+                        class="inline-block bg-yellow-400 text-black font-bold text-sm px-5 py-2 rounded-full">
+                        Found
+                    </span>
+
+                    <span id="itemStatus"
+                        class="inline-block bg-yellow-400/15 border border-yellow-400/30 text-yellow-400 font-semibold text-sm px-5 py-2 rounded-full">
+                        Pending
+                    </span>
+
+                </div>
+
+
+                <!-- ITEM NAME -->
+
+                <h2 id="itemName"
+                    class="text-2xl md:text-3xl font-extrabold text-white mb-8 break-words">
+
+                    Item Name
+
+                </h2>
+
+
+                <!-- CATEGORY -->
+
+                <div class="mb-6">
+
+                    <p class="text-white/50 text-sm font-semibold mb-1">
+                        Category
+                    </p>
+
+                    <p id="itemCategory"
+                        class="text-white text-lg font-medium">
+                        -
+                    </p>
+
+                </div>
+
+
+                <!-- DATE -->
+
+                <div class="mb-6">
+
+                    <p class="text-white/50 text-sm font-semibold mb-1">
+                        Date
+                    </p>
+
+                    <p id="itemDate"
+                        class="text-white text-lg font-medium">
+                        -
+                    </p>
+
+                </div>
+
+
+                <!-- LOCATION -->
+
+                <div class="mb-6">
+
+                    <p class="text-white/50 text-sm font-semibold mb-1">
+                        Location
+                    </p>
+
+                    <p id="itemLocation"
+                        class="text-white text-lg font-medium break-words">
+                        -
+                    </p>
+
+                </div>
+
+
+                <!-- REPORT STATUS -->
+
+                <div class="mb-6">
+
+                    <p class="text-white/50 text-sm font-semibold mb-1">
+                        Report Status
+                    </p>
+
+                    <p id="itemReportStatus"
+                        class="text-yellow-400 text-lg font-semibold">
+                        -
+                    </p>
+
+                </div>
+
+
+                <!-- REPORTER -->
+
+                <div class="mb-6">
+
+                    <p class="text-white/50 text-sm font-semibold mb-1">
+                        Reported By
+                    </p>
+
+                    <p id="itemReporter"
+                        class="text-white text-lg font-medium">
+                        Private for safety
+                    </p>
+
+                </div>
+
+
+                <!-- DESCRIPTION -->
+
+                <div class="border-t border-white/10 pt-6 mt-6">
+
+                    <h3 class="text-lg font-bold text-yellow-400 mb-3">
+                        Item Description
+                    </h3>
+
+                    <p id="itemDescription"
+                        class="text-white/70 leading-relaxed whitespace-pre-wrap break-words">
+                        No description available.
+                    </p>
+
+                </div>
+
+
+                <!-- ADMIN SMART MATCHES ACTION -->
+
+                <div id="smartMatchesActionLink"
+                    class="hidden border-t border-white/10 mt-7 pt-6">
+
+                    <p class="text-white/60 text-sm mb-4">
+                        Admin can review possible matches for this item.
+                    </p>
+
+                    <a href="Smart Matches.html"
+                        class="inline-block bg-yellow-400 hover:bg-yellow-300 text-black font-bold px-6 py-3 rounded-xl transition">
+
+                        Review Smart Matches
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= RELATED REPORTS AREA ================= -->
+
+        <section id="relatedReportsSection"
+            class="hidden mt-10">
+
+            <div class="mb-6">
+
+                <h3 class="text-2xl font-bold text-white">
+                    Related Reports
+                </h3>
+
+                <p class="text-white/50 text-sm mt-2">
+                    Possible related items for admin review.
+                </p>
+
+            </div>
+
+            <div id="relatedReportsContainer"
+                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= MATCH PERCENTAGE ================= -->
+
+        <div id="matchPercentageBox"
+            class="hidden mt-8 bg-[#131A35] border border-yellow-400/30 rounded-2xl p-6">
+
+        </div>
+
+    </main>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer class="bg-[#090F20] border-t border-[#FACC15]/20 px-5 md:px-10 py-6">
+
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+
+            <p class="text-white text-sm text-center">
+                © FindIt — Smart Campus Lost & Found System
+            </p>
+
+            <div class="flex items-center gap-2 border border-[#FACC15]/40 bg-[#131A35] px-4 py-2 rounded-full">
+
+                <span class="text-xs">💾</span>
+
+                <span class="text-xs font-semibold text-[#FACC15]">
+                    Backend Connected
+                </span>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- ================= JAVASCRIPT ================= -->
+
+    <script src="Common auth.js"></script>
+    <script src="Item Details.js"></script>
+
+</body>
+
+</html>

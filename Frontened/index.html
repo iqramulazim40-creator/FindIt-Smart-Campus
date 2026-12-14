@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- LOCAL TAILWIND CSS -->
+    <link rel="stylesheet" href="./output.css">
+
+    <title>FindIt - Smart Campus Lost & Found System</title>
+</head>
+
+<body class="bg-[#090d1d] text-white font-sans">
+
+    <!-- ================= HEADER ================= -->
+
+    <header id="Home"
+        class="relative z-50 bg-black md:bg-gradient-to-br md:from-[#0a152e] md:via-[#090d1d] md:to-[#17102e] px-4 md:px-8 py-4 border-b border-gray-800">
+
+        <div class="flex flex-col md:flex-row items-center justify-between gap-3">
+
+            <!-- LOGO -->
+            <a href="index.html" class="flex items-center justify-center gap-3 shrink-0">
+
+                <img src="Logo.jpg"
+                     alt="FindIt Logo"
+                     class="w-10 h-10 md:w-12 md:h-12 rounded-xl object-cover">
+
+                <h1 class="text-xl md:text-3xl font-bold text-yellow-400">
+                    FindIt
+                </h1>
+
+            </a>
+
+            <!-- MOBILE MENU BUTTON -->
+            <button id="menuButton"
+                    type="button"
+                    aria-label="Toggle navigation menu"
+                    aria-expanded="true"
+                    aria-controls="navigation"
+                    class="md:hidden flex items-center justify-center bg-yellow-400 hover:bg-yellow-300 text-black w-8 h-8 rounded-md text-xl font-bold shadow-md transition">
+
+                ☰
+
+            </button>
+
+            <!-- NAVIGATION -->
+            <nav id="navigation"
+                 class="flex flex-col md:flex-row items-center md:items-center justify-center md:justify-end gap-1 md:gap-1 w-full md:w-auto bg-black md:bg-transparent py-2 md:py-0 md:static shadow-none">
+
+                <!-- HOME -->
+                <a href="index.html"
+                   class="w-full md:w-auto px-4 py-2 md:py-3 rounded-xl font-semibold bg-yellow-400 text-black text-center">
+                    Home
+                </a>
+
+                <!-- BROWSE -->
+                <a href="Browse.html"
+                   class="w-full md:w-auto px-4 py-2 md:py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    Browse
+                </a>
+
+                <!-- REPORT - STUDENT ONLY -->
+                <a id="reportNavLink"
+                   href="Report.html"
+                   class="hidden w-full md:w-auto px-4 py-2 md:py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    Report
+                </a>
+
+                <!-- SMART MATCHES - ADMIN ONLY -->
+                <a id="smartMatchesNavLink"
+                   href="Smart Matches.html"
+                   class="hidden w-full md:w-auto px-4 py-2 md:py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    Smart Matches
+                </a>
+
+                <!-- STUDENT DASHBOARD -->
+                <a id="studentDashboardLink"
+                   href="Dashboard.html"
+                   class="hidden w-full md:w-auto px-4 py-2 md:py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    Dashboard
+                </a>
+
+                <!-- MY REPORTS - STUDENT ONLY -->
+                <a id="myReportsNavLink"
+                   href="My Reports.html"
+                   class="hidden w-full md:w-auto px-4 py-2 md:py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    My Reports
+                </a>
+
+                <!-- ADMIN DASHBOARD -->
+                <a id="adminDashboardNavLink"
+                   href="Admin-Dashboard.html"
+                   class="hidden w-full md:w-auto px-4 py-2 md:py-3 rounded-xl font-semibold hover:bg-gray-800 text-center">
+                    Admin Dashboard
+                </a>
+
+                <!-- NOTIFICATIONS -->
+                <a href="Notifications.html"
+                   class="w-full md:w-auto px-4 py-2 md:py-3 rounded-xl font-semibold hover:bg-gray-800 text-center relative">
+
+                    🔔 Notifications
+
+                    <span id="homeNotificationCount"
+                          class="hidden ml-1 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full">
+                        0
+                    </span>
+
+                </a>
+
+                <!-- LOGIN / SIGN UP -->
+                <a id="loginLink"
+                   href="Login.html"
+                   class="w-full md:w-auto bg-yellow-400 text-black px-5 py-2 md:py-3 rounded-xl font-bold hover:bg-yellow-300 text-center">
+                    Login / Sign up
+                </a>
+
+                <!-- LOGOUT -->
+                <button id="logoutButton"
+                        type="button"
+                        class="hidden w-full md:w-auto bg-yellow-400 text-black px-5 py-2 md:py-3 rounded-xl font-bold hover:bg-yellow-300 text-center">
+                    Logout
+                </button>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <!-- ================= HERO SECTION ================= -->
+
+    <section id="Hero"
+        class="relative min-h-[520px] bg-[#090F20] flex items-center justify-center overflow-hidden px-5 py-16">
+
+        <img src="College.jpg"
+             alt="College Campus"
+             class="absolute inset-0 w-full h-full object-cover opacity-80">
+
+        <div class="absolute inset-0 bg-[#090F20]/80"></div>
+
+        <div class="relative z-10 w-full max-w-4xl mx-auto text-center">
+
+            <h2 class="text-4xl md:text-6xl font-extrabold text-white leading-tight">
+                Something missing?
+            </h2>
+
+            <h2 class="text-4xl md:text-6xl font-extrabold text-yellow-400 leading-tight mt-3">
+                Get it back with FindIt.
+            </h2>
+
+            <p class="text-white text-base md:text-lg leading-relaxed mt-5 max-w-2xl mx-auto">
+                Report lost items, list what you found and let our smart
+                matching connect the two — with private verification
+                before any item is handed over.
+            </p>
+
+            <!-- SEARCH FORM -->
+            <form id="searchForm"
+                  class="mt-7 flex items-center max-w-2xl mx-auto bg-[#131A35] border border-[#FACC15]/20 rounded-2xl p-2 gap-2">
+
+                <input type="text"
+                       id="searchInput"
+                       placeholder="Search wallet, ID card, keys, library..."
+                       class="flex-1 min-w-0 w-full bg-transparent border-none outline-none px-3 md:px-4 py-3 text-white placeholder:text-gray-400">
+
+                <button type="submit"
+                        class="shrink-0 bg-[#FACC15] hover:bg-yellow-300 text-[#090F20] font-bold px-5 md:px-7 py-3 rounded-xl transition">
+                    Search
+                </button>
+
+            </form>
+
+            <!-- LOST AND FOUND BUTTONS -->
+            <div class="flex flex-wrap justify-center gap-3 mt-5">
+
+                <button type="button"
+                        id="lostButton"
+                        class="bg-[#FACC15] hover:bg-yellow-300 text-[#090F20] font-bold px-6 py-3 rounded-xl transition">
+                    😟 I lost something
+                </button>
+
+                <button type="button"
+                        id="foundButton"
+                        class="bg-[#131A35] border border-[#FACC15]/40 hover:border-[#FACC15] text-white font-bold px-6 py-3 rounded-xl transition">
+                    🎁 I found something
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= STATISTICS ================= -->
+
+    <section id="Statistics"
+             class="w-full max-w-7xl mx-auto px-5 md:px-10 mt-12">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+            <!-- LOST -->
+            <div class="bg-[#131A35] border border-[#FACC15]/20 rounded-2xl p-6 relative overflow-hidden hover:border-[#FACC15] transition">
+
+                <div class="absolute w-24 h-24 bg-[#FACC15]/10 rounded-full -top-8 -right-8"></div>
+
+                <h3 class="text-4xl font-extrabold text-white relative">
+                    <span class="counter" data-stat="lost">0</span>
+                </h3>
+
+                <p class="text-sm text-white/70 mt-2 relative">
+                    Lost Reports
+                </p>
+
+            </div>
+
+            <!-- FOUND -->
+            <div class="bg-[#131A35] border border-[#FACC15]/20 rounded-2xl p-6 relative overflow-hidden hover:border-[#FACC15] transition">
+
+                <div class="absolute w-24 h-24 bg-[#FACC15]/10 rounded-full -top-8 -right-8"></div>
+
+                <h3 class="text-4xl font-extrabold text-white relative">
+                    <span class="counter" data-stat="found">0</span>
+                </h3>
+
+                <p class="text-sm text-white/70 mt-2 relative">
+                    Found Reports
+                </p>
+
+            </div>
+
+            <!-- RECOVERED -->
+            <div class="bg-[#131A35] border border-[#FACC15]/20 rounded-2xl p-6 relative overflow-hidden hover:border-[#FACC15] transition">
+
+                <div class="absolute w-24 h-24 bg-[#FACC15]/10 rounded-full -top-8 -right-8"></div>
+
+                <h3 class="text-4xl font-extrabold text-white relative">
+                    <span class="counter" data-stat="recovered">0</span>
+                </h3>
+
+                <p class="text-sm text-white/70 mt-2 relative">
+                    Recovered
+                </p>
+
+            </div>
+
+            <!-- RECOVERY RATE -->
+            <div class="bg-[#131A35] border border-[#FACC15]/20 rounded-2xl p-6 relative overflow-hidden hover:border-[#FACC15] transition">
+
+                <div class="absolute w-24 h-24 bg-[#FACC15]/10 rounded-full -top-8 -right-8"></div>
+
+                <h3 class="text-4xl font-extrabold text-white relative">
+                    <span class="counter" data-stat="rate">0</span>%
+                </h3>
+
+                <p class="text-sm text-white/70 mt-2 relative">
+                    Recovery Rate
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= LATEST FOUND ITEMS ================= -->
+
+    <section id="Latest-Found"
+             class="bg-[#090F20] px-5 md:px-10 pt-14 pb-12">
+
+        <div class="max-w-7xl mx-auto">
+
+            <div class="flex items-center justify-between mb-6">
+
+                <h2 class="text-2xl font-bold text-white">
+                    Latest found items
+                </h2>
+
+                <a href="Browse.html"
+                   class="text-[#FACC15] font-semibold text-sm hover:underline">
+                    View all →
+                </a>
+
+            </div>
+
+            <!-- ITEMS GRID -->
+            <div id="latestItemsGrid"
+                 class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- APPROVED FOUND ITEMS APPEAR HERE -->
+            </div>
+
+            <!-- EMPTY STATE -->
+            <div id="emptyItems"
+                 class="bg-[#131A35] border border-dashed border-[#FACC15]/30 rounded-2xl py-14 px-5 text-center">
+
+                <div class="text-5xl mb-4">
+                    📦
+                </div>
+
+                <h3 class="text-xl font-bold text-white">
+                    No found items yet
+                </h3>
+
+                <p class="text-white/60 text-sm mt-2">
+                    Approved found items reported by users will appear here.
+                </p>
+
+                <a href="Report.html?type=Found"
+                   class="inline-block mt-5 bg-yellow-400 hover:bg-yellow-300 text-black font-bold px-6 py-3 rounded-xl transition">
+                    + Report Found Item
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= HOW IT WORKS ================= -->
+
+    <section id="How-It-Works"
+             class="bg-[#090F20] px-5 md:px-10 pt-10 pb-16">
+
+        <div class="max-w-7xl mx-auto">
+
+            <h2 class="text-2xl font-bold text-white mb-6">
+                How it works
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+                <!-- STEP 1 -->
+                <div class="bg-[#131A35] border border-[#FACC15]/20 rounded-2xl p-6 hover:border-[#FACC15] transition">
+
+                    <div class="w-10 h-10 rounded-xl bg-[#FACC15] flex items-center justify-center text-[#090F20] font-bold text-lg mb-4">
+                        1
+                    </div>
+
+                    <h3 class="text-lg font-bold text-white">
+                        Report
+                    </h3>
+
+                    <p class="text-white text-sm leading-relaxed mt-2">
+                        Add a lost or found item with its category, colour, location and date.
+                    </p>
+
+                </div>
+
+                <!-- STEP 2 -->
+                <div class="bg-[#131A35] border border-[#FACC15]/20 rounded-2xl p-6 hover:border-[#FACC15] transition">
+
+                    <div class="w-10 h-10 rounded-xl bg-[#FACC15] flex items-center justify-center text-[#090F20] font-bold text-lg mb-4">
+                        2
+                    </div>
+
+                    <h3 class="text-lg font-bold text-white">
+                        Get matched
+                    </h3>
+
+                    <p class="text-white text-sm leading-relaxed mt-2">
+                        FindIt compares lost and found reports to identify possible matches.
+                    </p>
+
+                </div>
+
+                <!-- STEP 3 -->
+                <div class="bg-[#131A35] border border-[#FACC15]/20 rounded-2xl p-6 hover:border-[#FACC15] transition">
+
+                    <div class="w-10 h-10 rounded-xl bg-[#FACC15] flex items-center justify-center text-[#090F20] font-bold text-lg mb-4">
+                        3
+                    </div>
+
+                    <h3 class="text-lg font-bold text-white">
+                        Verify & recover
+                    </h3>
+
+                    <p class="text-white text-sm leading-relaxed mt-2">
+                        Verify ownership and recover your belongings through a safe process.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer class="bg-[#090F20] border-t border-[#FACC15]/20 px-5 md:px-10 py-6">
+
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+
+            <p class="text-white text-sm text-center">
+                © FindIt — Smart Campus Lost & Found System
+            </p>
+
+            <div class="flex items-center gap-2 border border-[#FACC15]/40 bg-[#131A35] px-4 py-2 rounded-full">
+
+                <span class="text-xs">💾</span>
+
+                <span class="text-xs font-semibold text-[#FACC15]">
+                    Backend Connected
+                </span>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- ================= TOAST ================= -->
+
+    <div id="toast"
+         role="status"
+         aria-live="polite"
+         class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#131A35] border border-[#FACC15] text-white px-6 py-4 rounded-xl z-[110] text-center w-[90%] max-w-md">
+    </div>
+
+
+    <!-- ================= JAVASCRIPT ================= -->
+
+    <script src="Home.js" defer></script>
+    <script src="Common auth.js" defer></script>
+
+</body>
+
+</html>

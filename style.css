@@ -1,0 +1,118 @@
+/* Reset & Base Styles */
+* {
+    margin: 0;
+    padding:0;
+}
+
+body {
+    font-family:Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background-color: #f8f9fa;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+header .logo img {
+    height: 3px; 
+    width: auto; 
+}
+
+/* Header & Navigation */
+header {
+    background-color: #2c3e50;
+    color: #ffffff;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+header h1 {
+    font-size: 1.8rem;
+    font-weight: 600;
+}
+
+nav a {
+    color: #ecf0f1;
+    text-decoration: none;
+    margin-left: 1.5rem;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+nav a:hover {
+    color: #3498db;
+}
+
+/* Main Layout Grid */
+main {
+    max-width: 1200px;
+    width: 90%;
+    margin: 2rem auto;
+    display: grid;
+    grid-template-columns: 2.5fr 1fr;
+    gap: 2rem;
+    flex: 1; /* Pushes footer down on short pages */
+}
+
+/* Main Article Section */
+article {
+    background-color: #ffffff;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+article h2 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    font-size: 1.8rem;
+}
+
+article p {
+    color: #555;
+    font-size: 1.05rem;
+}
+
+/* Sidebar Section */
+aside {
+    background-color: #ffffff;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    height: fit-content;
+}
+
+aside p {
+    font-weight: 600;
+    color: #7f8c8d;
+}
+
+/* Footer Section */
+footer {
+    background-color: #2c3e50;
+    color: #ecf0f1;
+    text-align: center;
+    padding: 1.2rem;
+    margin-top: auto;
+}
+
+/* Responsive Design for Mobile Devices */
+@media (max-width: 768px) {
+    header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+
+    nav a {
+        margin: 0 0.75rem;
+    }
+
+    main {
+        grid-template-columns: 1fr; /* Stacks article and sidebar */
+    }
+}
