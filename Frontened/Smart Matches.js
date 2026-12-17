@@ -33,7 +33,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // 2. API AND STORAGE
     // ==================================================
 
-    const API_URL = "http://localhost:5000/api";
+    const API_URL = "https://findit-smart-campus-production-8e2cb518.up.railway.app/api";
     const TOKEN_KEY = "finditToken";
     const USER_KEY = "finditCurrentUser";
     const ADMIN_EMAIL = "admin@findit.com";
