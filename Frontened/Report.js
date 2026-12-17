@@ -1,9 +1,11 @@
-// ==================================================
-// FINDIT - REPORT PAGE JAVASCRIPT
-// MONGODB BACKEND + USER OWNERSHIP
-// IMAGE VALIDATION + MOBILE NAVIGATION
-// ADMIN / STUDENT ROLE-BASED ACCESS
-// ==================================================
+
+ // ==================================================
+ // FINDIT - REPORT PAGE JAVASCRIPT
+ // MONGODB BACKEND + USER OWNERSHIP
+ // IMAGE VALIDATION + MOBILE NAVIGATION
+ // STUDENT ONLY REPORT ACCESS
+ // ADMIN ACCESS DENIED + REDIRECT
+ // ==================================================
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -88,8 +90,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!user) return false;
 
-        const role = String(user.role || "").toLowerCase();
-        const email = String(user.email || "").toLowerCase();
+        const role = String(user.role || "")
+            .trim()
+            .toLowerCase();
+
+        const email = String(user.email || "")
+            .trim()
+            .toLowerCase();
 
         return (
             role === "admin" ||
@@ -103,12 +110,31 @@ document.addEventListener("DOMContentLoaded", function () {
             return false;
         }
 
-        const role = String(user.role || "").toLowerCase();
+        const role = String(user.role || "")
+            .trim()
+            .toLowerCase();
 
         return (
             role === "user" ||
             role === "student"
         );
+    }
+
+    // ==================================================
+    // ADMIN ACCESS DENIED - STUDENT ONLY PAGE
+    // ==================================================
+
+    currentUser = getCurrentUser();
+
+    if (isAdmin(currentUser)) {
+
+        alert(
+            "Access Denied! This page is only available to Student accounts."
+        );
+
+        window.location.replace("Admin-Dashboard.html");
+
+        return;
     }
 
     // ==================================================
@@ -131,7 +157,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        // Admin cannot use Student Report Form.
+        // Hide report form for Admin.
         if (reportForm) {
 
             reportForm.classList.toggle(
@@ -222,6 +248,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         menuButton.textContent = "☰";
         menuButton.setAttribute("aria-expanded", "true");
+
         menuButton.setAttribute(
             "aria-label",
             "Close navigation menu"
@@ -237,6 +264,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         menuButton.textContent = "☰";
         menuButton.setAttribute("aria-expanded", "false");
+
         menuButton.setAttribute(
             "aria-label",
             "Open navigation menu"
@@ -286,6 +314,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 navigation.classList.remove("hidden");
 
                 menuButton.setAttribute("aria-expanded", "true");
+
                 menuButton.setAttribute(
                     "aria-label",
                     "Close navigation menu"
@@ -601,10 +630,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 // Admin cannot submit student reports.
                 if (isAdmin(currentUser)) {
 
-                    showMessage(
-                        "Admin accounts cannot submit student reports.",
-                        false
+                    alert(
+                        "Access Denied! This page is only available to Student accounts."
                     );
+
+                    window.location.replace("Admin-Dashboard.html");
 
                     return;
 
@@ -1038,6 +1068,6 @@ document.addEventListener("DOMContentLoaded", function () {
     console.log("MongoDB Backend API Connected!");
     console.log("Report Ownership Handled By Backend!");
     console.log("Image Validation Ready!");
-    console.log("Role-Based Report Access Ready!");
+    console.log("Student-Only Report Access Ready!");
 
 });

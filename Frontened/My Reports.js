@@ -57,16 +57,23 @@ document.addEventListener("DOMContentLoaded", function () {
     // 3. ADMIN ACCESS DENIED ON MY REPORTS
     // ==================================================
 
-    if (userRole === "admin") {
+    const isAdmin =
+        userRole === "admin" ||
+        currentEmail === "admin@findit.com";
 
-        alert("Admin cannot access My Reports. Please use Admin Dashboard.");
+    if (isAdmin) {
+
+        alert(
+            "Access Denied! This page is only available to Student accounts."
+        );
 
         window.location.replace("Admin-Dashboard.html");
 
         return;
     }
 
-    if (userRole !== "user") {
+    // Allow Student accounts only
+    if (userRole !== "user" && userRole !== "student") {
 
         alert("Unauthorized access. Please login again.");
 

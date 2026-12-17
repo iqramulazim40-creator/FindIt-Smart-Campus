@@ -1,55 +1,35 @@
 
 // ==================================================
-// FINDIT - COMMON AUTHENTICATION SYSTEM
-// JWT LOGIN + LOGOUT + ROLE-BASED NAVIGATION
+// FINDIT - COMMON AUTHENTICATION BUTTON SYSTEM
+// JWT LOGIN + LOGOUT FOR ALL PAGES
+// ADMIN ONLY SMART MATCHES ACCESS
+// STUDENT ONLY REPORT + MY REPORTS ACCESS
 // ==================================================
 
 document.addEventListener("DOMContentLoaded", function () {
 
     const USER_KEY = "finditCurrentUser";
     const TOKEN_KEY = "finditToken";
-    const ADMIN_EMAIL = "admin@findit.com";
 
     const loginLink = document.getElementById("loginLink");
     const logoutButton = document.getElementById("logoutButton");
 
-    // Navigation links
-    const reportNavLink = document.getElementById("reportNavLink");
-    const smartMatchesNavLink = document.getElementById("smartMatchesNavLink");
-    const studentDashboardLink = document.getElementById("studentDashboardLink");
-    const myReportsNavLink = document.getElementById("myReportsNavLink");
-    const adminDashboardNavLink = document.getElementById("adminDashboardNavLink");
-
-    // ==================================================
-    // GET CURRENT USER
-    // ==================================================
-
     function getCurrentUser() {
         try {
             const token = localStorage.getItem(TOKEN_KEY);
-            const user = JSON.parse(
-                localStorage.getItem(USER_KEY) || "null"
-            );
+            const user = JSON.parse(localStorage.getItem(USER_KEY) || "null");
 
-            if (!token || !user || !user.email) {
+            if (!token || !user || !user.email || !user.role) {
                 return null;
             }
 
-            const email = String(user.email).trim().toLowerCase();
-            const role = String(user.role || "").trim().toLowerCase();
+            const role = String(user.role).trim().toLowerCase();
 
-            if (role === "admin" && email === ADMIN_EMAIL) {
-                return { ...user, email, role: "admin" };
+            if (role !== "user" && role !== "admin" && role !== "student") {
+                return null;
             }
 
-            if (
-                ["user", "student"].includes(role) &&
-                email !== ADMIN_EMAIL
-            ) {
-                return { ...user, email, role: "user" };
-            }
-
-            return null;
+            return user;
 
         } catch (error) {
             console.error("Authentication Error:", error);
@@ -57,63 +37,141 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    function isAdmin(user) {
+        if (!user) return false;
+
+        return (
+            String(user.role).trim().toLowerCase() === "admin" ||
+            String(user.email).trim().toLowerCase() === "admin@findit.com"
+        );
+    }
+
     // ==================================================
-    // UPDATE ROLE-BASED NAVIGATION
+    // PAGE NAME DETECTION
     // ==================================================
 
-    function updateNavigation() {
+    function getPageName(path) {
+        try {
+            return decodeURIComponent(path.split("/").pop())
+                .toLowerCase()
+                .replace(/[-_]/g, " ")
+                .trim();
+        } catch (error) {
+            return "";
+        }
+    }
+
+    function isStudentOnlyPage(pageName) {
+        return (
+            pageName === "report" ||
+            pageName === "report.html" ||
+            pageName === "my reports" ||
+            pageName === "my reports.html"
+        );
+    }
+
+    // ==================================================
+    // BLOCK ADMIN NAVIGATION TO STUDENT PAGES
+    // ==================================================
+
+    function controlStudentPageAccess() {
+
         const currentUser = getCurrentUser();
 
-        const isAdmin = currentUser?.role === "admin";
-        const isStudent = currentUser?.role === "user";
+        if (!isAdmin(currentUser)) return;
 
-        if (reportNavLink) {
-            reportNavLink.classList.toggle("hidden", !isStudent);
-        }
+        document.querySelectorAll("a[href]").forEach(function (link) {
 
-        if (smartMatchesNavLink) {
-            smartMatchesNavLink.classList.toggle("hidden", !isAdmin);
-        }
+            try {
+                const url = new URL(link.href, window.location.href);
+                const pageName = getPageName(url.pathname);
 
-        if (studentDashboardLink) {
-            studentDashboardLink.classList.toggle("hidden", !isStudent);
-        }
+                if (!isStudentOnlyPage(pageName)) return;
 
-        if (myReportsNavLink) {
-            myReportsNavLink.classList.toggle("hidden", !isStudent);
-        }
+                if (link.dataset.studentAccessGuard === "true") return;
 
-        if (adminDashboardNavLink) {
-            adminDashboardNavLink.classList.toggle("hidden", !isAdmin);
+                link.dataset.studentAccessGuard = "true";
+
+                link.addEventListener("click", function (event) {
+
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    alert(
+                        "Access Denied! This page is only available to Student accounts."
+                    );
+
+                });
+
+            } catch (error) {
+                console.error("Student Navigation Error:", error);
+            }
+        });
+    }
+
+    // ==================================================
+    // SMART MATCHES - ADMIN ONLY
+    // ==================================================
+
+    function controlSmartMatchesAccess() {
+
+        const currentUser = getCurrentUser();
+        const admin = isAdmin(currentUser);
+
+        document.querySelectorAll("a[href]").forEach(function (link) {
+
+            try {
+                const url = new URL(link.href, window.location.href);
+                const pageName = getPageName(url.pathname);
+
+                if (pageName === "smart matches.html") {
+
+                    link.classList.toggle("hidden", !admin);
+
+                    if (link.parentElement.tagName === "LI") {
+                        link.parentElement.classList.toggle("hidden", !admin);
+                    }
+                }
+
+            } catch (error) {
+                console.error("Navigation Error:", error);
+            }
+        });
+
+        const currentPage = getPageName(window.location.pathname);
+
+        if (
+            currentPage === "smart matches.html" &&
+            !admin
+        ) {
+            alert(
+                "Access Denied! Smart Matches is only available to Admin."
+            );
+
+            window.location.replace(
+                currentUser ? "My Reports.html" : "Login.html"
+            );
         }
     }
 
     // ==================================================
-    // UPDATE LOGIN / LOGOUT BUTTONS
+    // SHOW LOGIN / LOGOUT BUTTONS
     // ==================================================
 
     function updateAuthButtons() {
+
         const currentUser = getCurrentUser();
 
         if (currentUser) {
-            if (loginLink) {
-                loginLink.classList.add("hidden");
-            }
 
-            if (logoutButton) {
-                logoutButton.classList.remove("hidden");
-            }
+            if (loginLink) loginLink.classList.add("hidden");
+            if (logoutButton) logoutButton.classList.remove("hidden");
+
         } else {
-            if (loginLink) {
-                loginLink.classList.remove("hidden");
-            }
 
-            if (logoutButton) {
-                logoutButton.classList.add("hidden");
-            }
+            if (loginLink) loginLink.classList.remove("hidden");
+            if (logoutButton) logoutButton.classList.add("hidden");
         }
-
-        updateNavigation();
     }
 
     // ==================================================
@@ -121,44 +179,57 @@ document.addEventListener("DOMContentLoaded", function () {
     // ==================================================
 
     if (logoutButton) {
+
         logoutButton.addEventListener("click", function (event) {
+
             event.preventDefault();
 
-            const confirmLogout = confirm(
-                "Are you sure you want to logout?"
-            );
+            const currentUser = getCurrentUser();
 
-            if (!confirmLogout) {
+            if (
+                currentUser &&
+                !confirm("Are you sure you want to logout?")
+            ) {
                 return;
             }
 
-            localStorage.removeItem(USER_KEY);
             localStorage.removeItem(TOKEN_KEY);
+            localStorage.removeItem(USER_KEY);
 
             window.location.href = "Login.html";
         });
     }
 
     // ==================================================
-    // INITIAL UPDATE
+    // INITIALIZE
     // ==================================================
 
     updateAuthButtons();
+    controlSmartMatchesAccess();
+    controlStudentPageAccess();
 
     // ==================================================
-    // UPDATE WHEN ANOTHER TAB CHANGES LOGIN
+    // UPDATE ON STORAGE CHANGE
     // ==================================================
 
     window.addEventListener("storage", function (event) {
-        if (event.key === USER_KEY || event.key === TOKEN_KEY) {
+
+        if (
+            event.key === USER_KEY ||
+            event.key === TOKEN_KEY
+        ) {
             updateAuthButtons();
+            controlSmartMatchesAccess();
+            controlStudentPageAccess();
         }
     });
 
-    // ==================================================
-    // UPDATE WHEN PAGE GETS FOCUS
-    // ==================================================
+    window.addEventListener("focus", function () {
 
-    window.addEventListener("focus", updateAuthButtons);
+        updateAuthButtons();
+        controlSmartMatchesAccess();
+        controlStudentPageAccess();
+
+    });
 
 });
