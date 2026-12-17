@@ -8,7 +8,7 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    const API_URL = "http://localhost:5000/api/reports";
+    const API_URL = "https://findit-smart-campus-production-8e2cb518.up.railway.app/api/reports";
 
     const USER_KEY = "finditCurrentUser";
     const TOKEN_KEY = "finditToken";
