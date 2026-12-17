@@ -4,6 +4,7 @@
 // MONGODB PROFILE STORAGE
 // ADMIN + STUDENT ROLE VALIDATION
 // PROFILE IMAGE STORAGE
+// REMOVE PROFILE PICTURE
 // MOBILE RESPONSIVE NAVIGATION
 // DELETE ACCOUNT WITH PASSWORD VERIFICATION
 // ==================================================
@@ -25,6 +26,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const profileImage = document.getElementById("profileImage");
     const profilePreview = document.getElementById("profilePreview");
     const profilePlaceholder = document.getElementById("profilePlaceholder");
+
+    // REMOVE PROFILE PICTURE BUTTON
+    const removeProfileImage = document.getElementById("removeProfileImage");
 
     const profileHeading = document.getElementById("profileHeading");
     const profileMessage = document.getElementById("profileMessage");
@@ -375,7 +379,49 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==================================================
-    // 12. UPDATE LOGIN USER NAME
+    // 12. REMOVE PROFILE PICTURE
+    // ==================================================
+
+    if (removeProfileImage) {
+
+        removeProfileImage.addEventListener("click", function () {
+
+            if (!selectedImageData) {
+
+                showMessage(
+                    "No profile picture to remove.",
+                    false
+                );
+
+                return;
+            }
+
+            const confirmed = confirm(
+                "Are you sure you want to remove your profile picture?"
+            );
+
+            if (!confirmed) return;
+
+            // Clear selected image
+            selectedImageData = "";
+
+            // Clear file input
+            if (profileImage) {
+                profileImage.value = "";
+            }
+
+            // Show default profile icon
+            showProfileImage("");
+
+            showMessage(
+                "Picture removed from preview. Click Save Profile to permanently remove it.",
+                true
+            );
+        });
+    }
+
+    // ==================================================
+    // 13. UPDATE LOGIN USER NAME
     // ==================================================
 
     function updateLoginAccountName(newName) {
@@ -389,7 +435,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==================================================
-    // 13. SAVE PROFILE TO MONGODB
+    // 14. SAVE PROFILE TO MONGODB
     // ==================================================
 
     if (profileForm) {
@@ -449,6 +495,10 @@ document.addEventListener("DOMContentLoaded", function () {
                         ...profileData,
                         email: userEmail
                     };
+
+                    selectedImageData = profileData.profileImage;
+
+                    showProfileImage(profileData.profileImage);
                 }
 
                 updateLoginAccountName(name);
@@ -484,7 +534,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==================================================
-    // 14. RESET UNSAVED CHANGES
+    // 15. RESET UNSAVED CHANGES
     // ==================================================
 
     if (resetProfile) {
@@ -512,7 +562,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==================================================
-    // 15. DELETE ACCOUNT - SHOW MESSAGE
+    // 16. DELETE ACCOUNT - SHOW MESSAGE
     // ==================================================
 
     function showDeleteMessage(message, success) {
@@ -533,7 +583,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==================================================
-    // 16. OPEN DELETE ACCOUNT MODAL
+    // 17. OPEN DELETE ACCOUNT MODAL
     // ==================================================
 
     function openDeleteModal() {
@@ -552,7 +602,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==================================================
-    // 17. CLOSE DELETE ACCOUNT MODAL
+    // 18. CLOSE DELETE ACCOUNT MODAL
     // ==================================================
 
     function closeDeleteModal() {
@@ -606,7 +656,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // ==================================================
-    // 18. CONFIRM DELETE ACCOUNT
+    // 19. CONFIRM DELETE ACCOUNT
     // ==================================================
 
     if (confirmDeleteAccount) {
@@ -728,7 +778,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==================================================
-    // 19. MOBILE NAVIGATION
+    // 20. MOBILE NAVIGATION
     // ==================================================
 
     function openMobileMenu() {
@@ -738,7 +788,7 @@ document.addEventListener("DOMContentLoaded", function () {
         navigation.classList.remove("hidden");
         navigation.classList.add("flex");
 
-        menuButton.textContent = "Γ£ò";
+        menuButton.textContent = "✕";
 
         menuButton.setAttribute("aria-expanded", "true");
 
@@ -755,7 +805,7 @@ document.addEventListener("DOMContentLoaded", function () {
         navigation.classList.add("hidden");
         navigation.classList.remove("flex");
 
-        menuButton.textContent = "Γÿ░";
+        menuButton.textContent = "☰";
 
         menuButton.setAttribute("aria-expanded", "false");
 
@@ -836,7 +886,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==================================================
-    // 20. INITIAL LOAD
+    // 21. INITIAL LOAD
     // ==================================================
 
     if (
