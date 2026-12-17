@@ -47,8 +47,8 @@ document.addEventListener("DOMContentLoaded", function () {
     // 2. API AND STORAGE
     // ==================================================
 
-    const API_URL = "http://localhost:5000/api/profile";
-    const DELETE_ACCOUNT_URL = "http://localhost:5000/api/auth/delete-account";
+    const API_URL = "https://findit-smart-campus-production-8e2cb518.up.railway.app/api/profile";
+    const DELETE_ACCOUNT_URL = "https://findit-smart-campus-production-8e2cb518.up.railway.app/api/auth/delete-account";
 
     const TOKEN_KEY = "finditToken";
     const CURRENT_USER_KEY = "finditCurrentUser";
@@ -738,7 +738,7 @@ document.addEventListener("DOMContentLoaded", function () {
         navigation.classList.remove("hidden");
         navigation.classList.add("flex");
 
-        menuButton.textContent = "✕";
+        menuButton.textContent = "Γ£ò";
 
         menuButton.setAttribute("aria-expanded", "true");
 
@@ -755,7 +755,7 @@ document.addEventListener("DOMContentLoaded", function () {
         navigation.classList.add("hidden");
         navigation.classList.remove("flex");
 
-        menuButton.textContent = "☰";
+        menuButton.textContent = "Γÿ░";
 
         menuButton.setAttribute("aria-expanded", "false");
 
