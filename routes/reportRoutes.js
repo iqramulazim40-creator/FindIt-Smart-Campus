@@ -1221,83 +1221,102 @@ router.patch(
 
 
 // ==================================================
-// 15. DELETE REPORT
-// ADMIN: ANY UNMATCHED REPORT
-// STUDENT: OWN UNMATCHED REPORT
-// MATCHED/RECOVERED REPORTS CANNOT BE DELETED
+// 12. DELETE REPORT
+// ADMIN: ANY REPORT
+// STUDENT: OWN REPORT ONLY
 // ==================================================
 
-router.delete(
-    "/:id",
-    authenticateToken,
-    async (req, res) => {
-        try {
-            const reportId = req.params.id;
+router.delete("/:id", authenticateToken, async (req, res) => {
+    try {
+        const reportId = req.params.id;
 
-            if (!mongoose.isValidObjectId(reportId)) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Invalid report ID."
-                });
-            }
-
-            const report = await Report.findById(reportId);
-
-            if (!report) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Report not found."
-                });
-            }
-
-            if (
-                req.user.role !== "admin" &&
-                String(report.userId) !== String(req.user.id)
-            ) {
-                return res.status(403).json({
-                    success: false,
-                    message:
-                        "Access denied! You can only delete your own reports."
-                });
-            }
-
-            // Protect matched and recovered reports.
-            if (
-                report.status === "matched" ||
-                report.status === "recovered"
-            ) {
-                return res.status(400).json({
-                    success: false,
-                    message:
-                        "Matched or recovered reports cannot be deleted. Please contact the administrator."
-                });
-            }
-
-            // Remove related match suggestions and notifications.
-            await Notification.deleteMany({
-                $or: [
-                    { reportId: report._id },
-                    { relatedReportIds: report._id }
-                ]
-            });
-
-            await Report.findByIdAndDelete(report._id);
-
-            return res.status(200).json({
-                success: true,
-                message: "Report deleted successfully."
-            });
-
-        } catch (error) {
-            console.error("Delete Report Error:", error);
-
-            return res.status(500).json({
+        if (!mongoose.isValidObjectId(reportId)) {
+            return res.status(400).json({
                 success: false,
-                message: "Report could not be deleted."
+                message: "Invalid report ID."
             });
         }
+
+        const report = await Report.findById(reportId);
+
+        if (!report) {
+            return res.status(404).json({
+                success: false,
+                message: "Report not found."
+            });
+        }
+
+        if (
+            req.user.role !== "admin" &&
+            String(report.userId) !== String(req.user.id)
+        ) {
+            return res.status(403).json({
+                success: false,
+                message:
+                    "Access denied! You can only delete your own reports."
+            });
+        }
+
+        if (
+            req.user.role !== "admin" &&
+            ["matched", "recovered"].includes(
+                String(report.status || "").toLowerCase()
+            )
+        ) {
+            return res.status(403).json({
+                success: false,
+                message:
+                    "Matched or recovered reports can only be deleted by an administrator."
+            });
+        }
+
+        if (report.matchedReportId) {
+            const linkedReportUpdate =
+                String(report.status || "").toLowerCase() === "matched"
+                    ? {
+                        $set: {
+                            status: "approved",
+                            matchedReportId: null,
+                            handoverStatus: "not_received",
+                            handoverReceivedAt: null,
+                            handoverReceivedBy: null
+                        }
+                    }
+                    : {
+                        $set: {
+                            matchedReportId: null
+                        }
+                    };
+
+            await Report.findByIdAndUpdate(
+                report.matchedReportId,
+                linkedReportUpdate
+            );
+        }
+
+        await Notification.deleteMany({
+            $or: [
+                { reportId: report._id },
+                { relatedReportIds: report._id }
+            ]
+        });
+
+        await Report.findByIdAndDelete(report._id);
+
+        return res.status(200).json({
+            success: true,
+            message: "Report deleted successfully."
+        });
+
+    } catch (error) {
+        console.error("Delete Report Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Report could not be deleted."
+        });
     }
-);
+});
 
 
 module.exports = router;
