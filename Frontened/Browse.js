@@ -1,24 +1,18 @@
 
- // ==================================================
- // FINDIT - PUBLIC BROWSE REPORTS
- // MONGODB BACKEND API
- // APPROVED + MATCHED REPORTS ONLY
- // MOBILE RESPONSIVE NAVIGATION
- // SEARCH + FILTER + SORT
- // ITEM DETAILS PAGE INTEGRATION
- // NO PRIVATE STUDENT INFORMATION
- // ==================================================
+// ==================================================
+// FINDIT - BROWSE PAGE JAVASCRIPT
+// APPROVED + ADMIN-VERIFIED MATCHED REPORTS ONLY
+// SEARCH, FILTER, SORT & ITEM DETAILS
+// PUBLIC INFORMATION ONLY
+// ==================================================
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    // ==================================================
-    // CONFIGURATION
-    // ==================================================
-
-    const API_URL = "http://localhost:5000/api/reports/public";
+    const STORAGE_KEY = "finditReports";
+    const API_URL = "https://findit-smart-campus-production-8e2cb518.up.railway.app/api";
 
     // ==================================================
-    // DOM ELEMENTS
+    // 1. HTML ELEMENTS
     // ==================================================
 
     const menuButton = document.getElementById("menuButton");
@@ -29,28 +23,101 @@ document.addEventListener("DOMContentLoaded", function () {
     const locationFilter = document.getElementById("locationFilter");
     const sortFilter = document.getElementById("sortFilter");
 
-    const statusFilter =
-        document.getElementById("status-filter") ||
-        document.getElementById("statusFilter");
+    const statusButtons = document.querySelectorAll(".status-filter");
 
     const clearFilters = document.getElementById("clearFilters");
     const resetSearch = document.getElementById("resetSearch");
 
     const browseItemsGrid = document.getElementById("browseItemsGrid");
+
     const emptyState = document.getElementById("emptyState");
     const noResults = document.getElementById("noResults");
+
     const resultsCount = document.getElementById("resultsCount");
     const toast = document.getElementById("toast");
 
+    const loadError = document.createElement("div");
+    loadError.className =
+        "hidden bg-[#131A35] border border-red-400/30 rounded-2xl p-8 text-center mb-6";
+
+    const errorTitle = document.createElement("h3");
+    errorTitle.className = "text-xl font-bold text-white";
+    errorTitle.textContent = "Unable to load items";
+
+    const errorMessage = document.createElement("p");
+    errorMessage.className = "text-white/60 text-sm mt-3";
+    errorMessage.textContent =
+        "Please check your internet connection and try again.";
+
+    const retryButton = document.createElement("button");
+    retryButton.type = "button";
+    retryButton.className =
+        "mt-5 bg-yellow-400 hover:bg-yellow-300 text-black font-bold px-6 py-3 rounded-xl transition";
+    retryButton.textContent = "Try Again";
+
+    loadError.append(errorTitle, errorMessage, retryButton);
+
+    if (browseItemsGrid && browseItemsGrid.parentNode) {
+        browseItemsGrid.parentNode.insertBefore(
+            loadError,
+            browseItemsGrid
+        );
+    }
+
+    retryButton.addEventListener("click", function () {
+        loadBrowseReports();
+    });
+
     // ==================================================
-    // DATA
+    // 2. VARIABLES
     // ==================================================
 
-    let allReports = [];
-    let filteredReports = [];
+    let currentStatus = "All";
+    let reports = [];
+    let toastTimer = null;
 
     // ==================================================
-    // RESPONSIVE MOBILE NAVIGATION
+    // 3. GET REPORTS
+    // ==================================================
+
+    function getReports() {
+
+        try {
+
+            const data = JSON.parse(
+                localStorage.getItem(STORAGE_KEY) || "[]"
+            );
+
+            return Array.isArray(data) ? data : [];
+
+        } catch (error) {
+
+            console.error("Unable to read reports:", error);
+            return [];
+
+        }
+    }
+
+    // ==================================================
+    // 4. CHECK PUBLIC REPORT STATUS
+    // ==================================================
+
+    function isPublicReport(report) {
+
+        if (!report || typeof report !== "object") {
+            return false;
+        }
+
+        const status = String(report.status || "")
+            .trim()
+            .toLowerCase();
+
+        // Only Admin-approved or Admin-verified matched reports
+        return status === "approved" || status === "matched";
+    }
+
+    // ==================================================
+    // 5. MOBILE NAVIGATION
     // ==================================================
 
     function openMobileMenu() {
@@ -60,6 +127,7 @@ document.addEventListener("DOMContentLoaded", function () {
         navigation.classList.remove("hidden");
         navigation.classList.add("flex");
 
+        menuButton.textContent = "☰";
         menuButton.setAttribute("aria-expanded", "true");
         menuButton.setAttribute(
             "aria-label",
@@ -74,6 +142,7 @@ document.addEventListener("DOMContentLoaded", function () {
         navigation.classList.add("hidden");
         navigation.classList.remove("flex");
 
+        menuButton.textContent = "☰";
         menuButton.setAttribute("aria-expanded", "false");
         menuButton.setAttribute(
             "aria-label",
@@ -81,34 +150,31 @@ document.addEventListener("DOMContentLoaded", function () {
         );
     }
 
-    function setDesktopMenu() {
+    function updateNavigation() {
 
         if (!navigation || !menuButton) return;
 
-        navigation.classList.remove("hidden");
-        navigation.classList.add("flex");
-
-        menuButton.setAttribute("aria-expanded", "false");
+        if (window.innerWidth >= 768) {
+            openMobileMenu();
+        } else {
+            closeMobileMenu();
+        }
     }
 
     if (menuButton && navigation) {
 
-        if (window.innerWidth < 768) {
-            closeMobileMenu();
-        } else {
-            setDesktopMenu();
-        }
+        updateNavigation();
 
         menuButton.addEventListener("click", function () {
 
-            const isOpen =
-                !navigation.classList.contains("hidden");
+            if (window.innerWidth >= 768) return;
 
-            if (isOpen) {
-                closeMobileMenu();
-            } else {
+            if (navigation.classList.contains("hidden")) {
                 openMobileMenu();
+            } else {
+                closeMobileMenu();
             }
+
         });
 
         navigation.querySelectorAll("a").forEach(function (link) {
@@ -118,356 +184,582 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (window.innerWidth < 768) {
                     closeMobileMenu();
                 }
+
             });
+
         });
 
-        document.addEventListener("click", function (event) {
-
-            if (window.innerWidth >= 768) return;
-
-            const clickedInside =
-                navigation.contains(event.target);
-
-            const clickedButton =
-                menuButton.contains(event.target);
-
-            if (
-                !clickedInside &&
-                !clickedButton &&
-                !navigation.classList.contains("hidden")
-            ) {
-                closeMobileMenu();
-            }
-        });
-
-        document.addEventListener("keydown", function (event) {
-
-            if (
-                event.key === "Escape" &&
-                window.innerWidth < 768
-            ) {
-                closeMobileMenu();
-            }
-        });
-
-        window.addEventListener("resize", function () {
-
-            if (window.innerWidth >= 768) {
-                setDesktopMenu();
-            } else {
-                closeMobileMenu();
-            }
-        });
+        window.addEventListener("resize", updateNavigation);
     }
 
     // ==================================================
-    // TOAST MESSAGE
+    // 6. TOAST MESSAGE
     // ==================================================
 
     function showToast(message) {
 
-        if (!toast) return;
+        if (!toast) {
+            console.log(message);
+            return;
+        }
 
         toast.textContent = message;
         toast.classList.remove("hidden");
 
-        clearTimeout(showToast.timer);
+        clearTimeout(toastTimer);
 
-        showToast.timer = setTimeout(function () {
+        toastTimer = setTimeout(function () {
             toast.classList.add("hidden");
         }, 3000);
     }
 
     // ==================================================
-    // TEXT HELPER
+    // 7. DATE FUNCTIONS
     // ==================================================
 
-    function safeText(value, fallback = "Not provided") {
+    function parseReportDate(dateValue) {
+
+        if (!dateValue) return 0;
+
+        const value = String(dateValue).trim();
+
+        // YYYY-MM-DD
+        if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+
+            const date = new Date(value + "T00:00:00");
+
+            return isNaN(date.getTime())
+                ? 0
+                : date.getTime();
+        }
+
+        // DD/MM/YYYY or DD-MM-YYYY
+        const parts = value.match(
+            /^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/
+        );
+
+        if (parts) {
+
+            const day = Number(parts[1]);
+            const month = Number(parts[2]) - 1;
+            const year = Number(parts[3]);
+
+            const date = new Date(year, month, day);
+
+            if (
+                date.getFullYear() !== year ||
+                date.getMonth() !== month ||
+                date.getDate() !== day
+            ) {
+                return 0;
+            }
+
+            return date.getTime();
+        }
+
+        const parsedDate = Date.parse(value);
+
+        return isNaN(parsedDate) ? 0 : parsedDate;
+    }
+
+    function formatDate(dateValue) {
+
+        if (!dateValue) return "Not provided";
+
+        const timestamp = parseReportDate(dateValue);
+
+        if (!timestamp) {
+            return String(dateValue);
+        }
+
+        return new Date(timestamp).toLocaleDateString(
+            "en-GB",
+            {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            }
+        );
+    }
+
+    // ==================================================
+    // 8. VALIDATE IMAGE
+    // ==================================================
+
+    function isValidImage(imageValue) {
 
         if (
-            value === undefined ||
-            value === null ||
-            String(value).trim() === ""
+            typeof imageValue !== "string" ||
+            !imageValue.trim()
         ) {
-            return fallback;
+            return false;
         }
 
-        return String(value);
+        return (
+            /^https?:\/\//i.test(imageValue) ||
+            /^data:image\/(png|jpeg|jpg|webp|gif);/i.test(imageValue) ||
+            imageValue.startsWith("./") ||
+            imageValue.startsWith("images/")
+        );
     }
 
     // ==================================================
-    // DATE FORMAT
+    // 9. CREATE PUBLIC ITEM CARD
     // ==================================================
 
-    function formatDate(value) {
-
-        if (!value) return "Date not available";
-
-        const date = new Date(value);
-
-        if (Number.isNaN(date.getTime())) {
-            return "Date not available";
-        }
-
-        return date.toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric"
-        });
-    }
-
-    // ==================================================
-    // IMAGE VALIDATION
-    // ==================================================
-
-    function getSafeImage(imageValue) {
-
-        if (
-            !imageValue ||
-            typeof imageValue !== "string"
-        ) {
-            return "";
-        }
-
-        const image = imageValue.trim();
-
-        if (
-            /^https?:\/\/\S+$/i.test(image) ||
-            /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(image) ||
-            /^[a-zA-Z0-9_./ -]+\.(png|jpg|jpeg|webp|gif)$/i.test(image)
-        ) {
-            return image;
-        }
-
-        return "";
-    }
-
-    // ==================================================
-    // REPORT TYPE
-    // ==================================================
-
-    function getReportType(report) {
-
-        return String(
-            report.reportType || "unknown"
-        ).toLowerCase();
-    }
-
-    // ==================================================
-    // STATUS COLOR
-    // ==================================================
-
-    function getStatusClass(status) {
-
-        const value = String(status || "").toLowerCase();
-
-        if (value === "approved") {
-            return "bg-yellow-400/15 text-yellow-400 border border-yellow-400/30";
-        }
-
-        if (value === "matched") {
-            return "bg-blue-400/10 text-blue-300 border border-blue-400/30";
-        }
-
-        return "bg-white/10 text-white/70 border border-white/10";
-    }
-
-    // ==================================================
-    // CREATE REPORT CARD
-    // ==================================================
-
-    function createReportCard(report) {
+    function createItemCard(report) {
 
         const card = document.createElement("article");
 
         card.className =
-            "bg-[#131A35] border border-white/10 rounded-2xl overflow-hidden shadow-lg hover:border-yellow-400/50 transition-all duration-300 flex flex-col w-full min-w-0";
+            "item-card bg-[#131A35] border border-white/10 rounded-2xl overflow-hidden hover:border-yellow-400 transition";
 
-        const imageWrapper = document.createElement("div");
+        // Public filter information only
+        card.dataset.status = String(
+            report.reportType || ""
+        ).trim().toLowerCase();
 
-        imageWrapper.className =
-            "w-full h-48 sm:h-52 md:h-56 bg-[#090F20] flex items-center justify-center overflow-hidden";
+        card.dataset.category = String(
+            report.category || ""
+        ).trim().toLowerCase();
 
-        const imageValue = getSafeImage(
-            report.image || report.imageUrl || report.imageName
-        );
+        card.dataset.location = String(
+            report.location || ""
+        ).trim().toLowerCase();
 
-        if (imageValue) {
+        card.dataset.date = String(report.date || "");
+
+        // ==================================================
+        // IMAGE CONTAINER
+        // ==================================================
+
+        const imageContainer = document.createElement("div");
+
+        imageContainer.className =
+            "h-44 bg-[#090F20] flex items-center justify-center relative overflow-hidden";
+
+        const typeBadge = document.createElement("span");
+
+        const reportType = String(report.reportType || "Unknown");
+        const normalizedType = reportType.toLowerCase();
+
+        typeBadge.className =
+            "absolute top-3 left-3 z-10 text-xs font-bold px-3 py-1.5 rounded-full " +
+            (
+                normalizedType === "lost"
+                    ? "bg-red-500/20 text-red-300"
+                    : normalizedType === "found"
+                        ? "bg-green-500/20 text-green-300"
+                        : "bg-gray-700 text-white"
+            );
+
+        typeBadge.textContent = reportType;
+
+        imageContainer.appendChild(typeBadge);
+
+        const placeholder = document.createElement("span");
+
+        placeholder.className = "text-6xl";
+        placeholder.textContent = "📦";
+
+        imageContainer.appendChild(placeholder);
+
+        const imageValue = report.image || report.imageUrl || "";
+
+        if (isValidImage(imageValue)) {
 
             const image = document.createElement("img");
 
             image.src = imageValue;
-            image.alt = safeText(report.itemName, "Campus item");
+            image.alt = String(report.itemName || "Reported item");
 
             image.className =
-                "w-full h-full object-cover";
+                "hidden absolute inset-0 w-full h-full object-contain p-3";
 
-            image.loading = "lazy";
-
-            image.onerror = function () {
-
-                image.remove();
-
-                imageWrapper.innerHTML = `
-                    <div class="text-center text-white/40 p-5">
-                        <div class="text-5xl mb-2">📦</div>
-                        <p class="text-sm">Image not available</p>
-                    </div>
-                `;
+            image.onload = function () {
+                image.classList.remove("hidden");
+                placeholder.classList.add("hidden");
             };
 
-            imageWrapper.appendChild(image);
+            image.onerror = function () {
+                image.classList.add("hidden");
+                placeholder.classList.remove("hidden");
+            };
 
-        } else {
-
-            imageWrapper.innerHTML = `
-                <div class="text-center text-white/40 p-5">
-                    <div class="text-5xl mb-2">📦</div>
-                    <p class="text-sm">No Image Available</p>
-                </div>
-            `;
+            imageContainer.appendChild(image);
         }
 
-        // Card content
+        card.appendChild(imageContainer);
+
+        // ==================================================
+        // ITEM CONTENT
+        // ==================================================
+
         const content = document.createElement("div");
 
-        content.className =
-            "p-4 sm:p-5 flex flex-col flex-1 min-w-0";
+        content.className = "p-5";
 
-        // Top badges
-        const badges = document.createElement("div");
+        // ITEM NAME
 
-        badges.className =
-            "flex flex-wrap items-center gap-2 mb-3";
+        const title = document.createElement("h3");
 
-        const typeBadge = document.createElement("span");
+        title.className =
+            "text-lg font-bold text-white break-words";
 
-        const type = getReportType(report);
+        title.textContent = report.itemName || "Unnamed Item";
 
-        typeBadge.className =
-            "px-3 py-1 rounded-full text-xs font-semibold " +
-            (
-                type === "lost"
-                    ? "bg-red-400/10 text-red-300 border border-red-400/20"
-                    : "bg-green-400/10 text-green-300 border border-green-400/20"
-            );
+        content.appendChild(title);
 
-        typeBadge.textContent =
-            type === "lost" ? "😟 Lost Item" :
-            type === "found" ? "🎁 Found Item" :
-            "Campus Item";
+        // DESCRIPTION
 
-        const statusBadge = document.createElement("span");
-
-        statusBadge.className =
-            "px-3 py-1 rounded-full text-xs font-semibold " +
-            getStatusClass(report.status);
-
-        statusBadge.textContent =
-            safeText(report.status, "Approved");
-
-        badges.append(typeBadge, statusBadge);
-
-        // Item name
-        const name = document.createElement("h3");
-
-        name.className =
-            "text-lg sm:text-xl font-bold text-white mb-3 break-words";
-
-        name.textContent =
-            safeText(report.itemName, "Unnamed Item");
-
-        // Category
-        const category = document.createElement("p");
-
-        category.className =
-            "text-sm text-white/70 mb-2 break-words";
-
-        category.textContent =
-            "Category: " + safeText(report.category);
-
-        // Location
-        const location = document.createElement("p");
-
-        location.className =
-            "text-sm text-white/70 mb-2 break-words";
-
-        location.textContent =
-            "📍 " + safeText(report.location);
-
-        // Date
-        const date = document.createElement("p");
-
-        date.className =
-            "text-sm text-white/70 mb-3";
-
-        date.textContent =
-            "📅 " + formatDate(report.date);
-
-        // Description
         const description = document.createElement("p");
 
         description.className =
-            "text-sm text-white/60 leading-relaxed mb-5 break-words";
+            "text-sm text-white/60 mt-2 leading-6";
 
         description.textContent =
-            safeText(report.description, "No description available");
+            report.description || "No description available.";
 
-        // Details button
-        const detailsButton = document.createElement("button");
+        content.appendChild(description);
 
-        detailsButton.type = "button";
+        // ==================================================
+        // PUBLIC DETAILS ONLY
+        // ==================================================
 
-        detailsButton.className =
-            "mt-auto w-full bg-yellow-400 hover:bg-yellow-300 text-[#090F20] font-bold py-3 px-4 rounded-xl transition-all duration-200";
+        const details = document.createElement("div");
 
-        detailsButton.textContent = "View Details";
+        details.className =
+            "text-sm text-white/60 mt-4 space-y-2";
 
-        detailsButton.addEventListener("click", function () {
+        const detailsList = [
+            ["Category", report.category],
+            ["Location", report.location],
+            ["Date", formatDate(report.date)]
+        ];
 
-            const reportId = report._id;
+        detailsList.forEach(function (detail) {
 
-            if (!reportId) {
-                showToast("Item ID is missing.");
-                return;
-            }
+            const paragraph = document.createElement("p");
 
-            window.location.href =
-                "Item Details.html?id=" +
-                encodeURIComponent(reportId);
+            const label = document.createElement("span");
+
+            label.className = "text-yellow-400 font-semibold";
+            label.textContent = detail[0] + ": ";
+
+            const value = document.createElement("span");
+
+            value.textContent = detail[1] || "Not provided";
+
+            paragraph.append(label, value);
+
+            details.appendChild(paragraph);
         });
 
-        content.append(
-            badges,
-            name,
-            category,
-            location,
-            date,
-            description,
-            detailsButton
-        );
+        // PUBLIC REPORT STATUS
 
-        card.append(imageWrapper, content);
+        const statusParagraph = document.createElement("p");
+
+        const statusLabel = document.createElement("span");
+
+        statusLabel.className = "text-yellow-400 font-semibold";
+        statusLabel.textContent = "Status: ";
+
+        const statusValue = document.createElement("span");
+
+        const actualStatus = String(report.status || "")
+            .trim()
+            .toLowerCase();
+
+        statusValue.textContent =
+            actualStatus === "matched"
+                ? "Matched"
+                : "Approved";
+
+        statusParagraph.append(statusLabel, statusValue);
+
+        details.appendChild(statusParagraph);
+
+        content.appendChild(details);
+
+        // ==================================================
+        // CATEGORY BADGE
+        // ==================================================
+
+        const categoryContainer = document.createElement("div");
+
+        categoryContainer.className =
+            "flex flex-wrap gap-2 mt-4";
+
+        const categoryBadge = document.createElement("span");
+
+        categoryBadge.className =
+            "bg-[#090F20] border border-white/10 text-white/70 text-xs px-3 py-1.5 rounded-lg";
+
+        categoryBadge.textContent = report.category || "Other";
+
+        categoryContainer.appendChild(categoryBadge);
+
+        content.appendChild(categoryContainer);
+
+        // ==================================================
+        // VIEW DETAILS BUTTON
+        // ==================================================
+
+        const viewButton = document.createElement("button");
+
+        viewButton.type = "button";
+
+        viewButton.className =
+            "w-full mt-5 bg-yellow-400 hover:bg-yellow-300 text-black font-bold py-3 rounded-xl transition";
+
+        viewButton.textContent = "View Details →";
+
+        if (
+            report.id !== undefined &&
+            report.id !== null &&
+            String(report.id).trim() !== ""
+        ) {
+
+            viewButton.addEventListener("click", function () {
+
+                const itemURL =
+                    "Item Details.html?id=" +
+                    encodeURIComponent(String(report.id));
+
+                window.location.href = itemURL;
+
+            });
+
+        } else {
+
+            viewButton.disabled = true;
+            viewButton.textContent = "Item ID Unavailable";
+
+            viewButton.classList.add(
+                "opacity-50",
+                "cursor-not-allowed"
+            );
+        }
+
+        content.appendChild(viewButton);
+
+        card.appendChild(content);
 
         return card;
     }
 
     // ==================================================
-    // DISPLAY REPORTS
+    // 10. LOAD APPROVED REPORTS
     // ==================================================
 
-    function displayReports(reports) {
+    async function loadBrowseReports() {
 
         if (!browseItemsGrid) return;
 
-        browseItemsGrid.innerHTML = "";
+        loadError.classList.add("hidden");
+        browseItemsGrid.replaceChildren();
+
+        if (emptyState) emptyState.classList.add("hidden");
+        if (noResults) noResults.classList.add("hidden");
 
         if (resultsCount) {
-            resultsCount.textContent =
-                reports.length + " Items Found";
+            resultsCount.textContent = "Loading items...";
         }
 
-        if (reports.length === 0) {
+        try {
+
+            const response = await fetch(
+                `${API_URL}/reports/public`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    "Server returned HTTP " + response.status
+                );
+            }
+
+            const data = await response.json();
+
+            if (
+                !data.success ||
+                !Array.isArray(data.reports)
+            ) {
+                throw new Error(
+                    data.message || "Invalid reports response."
+                );
+            }
+
+            reports = data.reports
+                .filter(function (report) {
+                    return isPublicReport(report);
+                })
+                .map(function (report) {
+                    return {
+                        ...report,
+                        id: report.id || report._id
+                    };
+                });
+
+            reports.forEach(function (report) {
+
+                browseItemsGrid.appendChild(
+                    createItemCard(report)
+                );
+
+            });
+
+            console.log(
+                "Public reports loaded from Railway:",
+                reports.length
+            );
+
+            loadError.classList.add("hidden");
+
+            applyFilters();
+
+        } catch (error) {
+
+            console.error(
+                "Browse API Loading Error:",
+                error
+            );
+
+            reports = [];
+            browseItemsGrid.replaceChildren();
+
+            if (emptyState) emptyState.classList.add("hidden");
+            if (noResults) noResults.classList.add("hidden");
+
+            loadError.classList.remove("hidden");
+
+            if (resultsCount) {
+                resultsCount.textContent = "Unable to load items";
+            }
+        }
+    }
+    // 11. SORT ITEMS
+    // ==================================================
+
+    function sortItems() {
+
+        if (!browseItemsGrid || !sortFilter) return;
+
+        const items = Array.from(
+            browseItemsGrid.querySelectorAll(".item-card")
+        );
+
+        const sortValue = sortFilter.value;
+
+        items.sort(function (a, b) {
+
+            const dateA = parseReportDate(a.dataset.date);
+            const dateB = parseReportDate(b.dataset.date);
+
+            if (sortValue === "oldest") {
+                return dateA - dateB;
+            }
+
+            return dateB - dateA;
+        });
+
+        items.forEach(function (item) {
+            browseItemsGrid.appendChild(item);
+        });
+    }
+
+    // ==================================================
+    // 12. APPLY SEARCH AND FILTERS
+    // ==================================================
+
+    function applyFilters() {
+
+        if (!browseItemsGrid) return;
+
+        const searchValue = browseSearch
+            ? browseSearch.value.trim().toLowerCase()
+            : "";
+
+        const selectedCategory = categoryFilter
+            ? categoryFilter.value.trim().toLowerCase()
+            : "";
+
+        const selectedLocation = locationFilter
+            ? locationFilter.value.trim().toLowerCase()
+            : "";
+
+        const items = Array.from(
+            browseItemsGrid.querySelectorAll(".item-card")
+        );
+
+        let visibleCount = 0;
+
+        items.forEach(function (item) {
+
+            const itemStatus = item.dataset.status || "";
+            const itemCategory = item.dataset.category || "";
+            const itemLocation = item.dataset.location || "";
+
+            const itemText = item.textContent.toLowerCase();
+
+            const statusMatch =
+                currentStatus === "All" ||
+                itemStatus === currentStatus.toLowerCase();
+
+            const searchMatch =
+                searchValue === "" ||
+                itemText.includes(searchValue);
+
+            const categoryMatch =
+                selectedCategory === "" ||
+                itemCategory === selectedCategory;
+
+            const locationMatch =
+                selectedLocation === "" ||
+                itemLocation.includes(selectedLocation);
+
+            const shouldShow =
+                statusMatch &&
+                searchMatch &&
+                categoryMatch &&
+                locationMatch;
+
+            item.classList.toggle("hidden", !shouldShow);
+
+            if (shouldShow) {
+                visibleCount++;
+            }
+        });
+
+        // RESULTS COUNT
+
+        if (resultsCount) {
+
+            resultsCount.textContent =
+                visibleCount +
+                (visibleCount === 1
+                    ? " item found"
+                    : " items found");
+        }
+
+        // EMPTY STATES
+
+        if (items.length === 0) {
+
+            if (emptyState) {
+                emptyState.classList.remove("hidden");
+            }
+
+            if (noResults) {
+                noResults.classList.add("hidden");
+            }
+
+        } else if (visibleCount === 0) {
 
             if (emptyState) {
                 emptyState.classList.add("hidden");
@@ -477,176 +769,151 @@ document.addEventListener("DOMContentLoaded", function () {
                 noResults.classList.remove("hidden");
             }
 
-            return;
+        } else {
+
+            if (emptyState) {
+                emptyState.classList.add("hidden");
+            }
+
+            if (noResults) {
+                noResults.classList.add("hidden");
+            }
         }
 
-        if (emptyState) {
-            emptyState.classList.add("hidden");
-        }
-
-        if (noResults) {
-            noResults.classList.add("hidden");
-        }
-
-        reports.forEach(function (report) {
-
-            const card = createReportCard(report);
-
-            browseItemsGrid.appendChild(card);
-        });
+        sortItems();
     }
 
     // ==================================================
-    // FILTER REPORTS
+    // 13. STATUS FILTER BUTTONS
     // ==================================================
 
-    function applyFilters() {
+    statusButtons.forEach(function (button) {
 
-        let reports = [...allReports];
+        button.addEventListener("click", function () {
 
-        // Search
-        const searchValue = browseSearch
-            ? browseSearch.value.trim().toLowerCase()
-            : "";
+            currentStatus =
+                button.dataset.statusFilter || "All";
 
-        if (searchValue) {
+            statusButtons.forEach(function (btn) {
 
-            reports = reports.filter(function (report) {
-
-                const searchableText = [
-                    report.itemName,
-                    report.category,
-                    report.location,
-                    report.description,
-                    report.reportType
-                ]
-                .filter(Boolean)
-                .join(" ")
-                .toLowerCase();
-
-                return searchableText.includes(searchValue);
-            });
-        }
-
-        // Category filter
-        const selectedCategory = categoryFilter
-            ? categoryFilter.value.toLowerCase()
-            : "";
-
-        if (
-            selectedCategory &&
-            selectedCategory !== "all"
-        ) {
-
-            reports = reports.filter(function (report) {
-
-                return String(report.category || "")
-                    .toLowerCase() === selectedCategory;
-            });
-        }
-
-        // Location filter
-        const selectedLocation = locationFilter
-            ? locationFilter.value.toLowerCase()
-            : "";
-
-        if (
-            selectedLocation &&
-            selectedLocation !== "all"
-        ) {
-
-            reports = reports.filter(function (report) {
-
-                return String(report.location || "")
-                    .toLowerCase()
-                    .includes(selectedLocation);
-            });
-        }
-
-        // Status filter
-        const selectedStatus = statusFilter
-            ? statusFilter.value.toLowerCase()
-            : "";
-
-        if (
-            selectedStatus &&
-            selectedStatus !== "all"
-        ) {
-
-            reports = reports.filter(function (report) {
-
-                return String(report.reportType || "")
-                    .toLowerCase() === selectedStatus ||
-                    String(report.status || "")
-                    .toLowerCase() === selectedStatus;
-            });
-        }
-
-        // Sorting
-        const sortValue = sortFilter
-            ? sortFilter.value
-            : "";
-
-        if (
-            sortValue === "newest" ||
-            sortValue === "newest-first"
-        ) {
-
-            reports.sort(function (a, b) {
-                return new Date(b.createdAt || b.date) -
-                    new Date(a.createdAt || a.date);
-            });
-
-        } else if (
-            sortValue === "oldest" ||
-            sortValue === "oldest-first"
-        ) {
-
-            reports.sort(function (a, b) {
-                return new Date(a.createdAt || a.date) -
-                    new Date(b.createdAt || b.date);
-            });
-
-        } else if (sortValue === "name") {
-
-            reports.sort(function (a, b) {
-
-                return String(a.itemName || "").localeCompare(
-                    String(b.itemName || "")
+                btn.classList.remove(
+                    "bg-yellow-400",
+                    "text-black",
+                    "font-bold"
                 );
+
+                btn.classList.add(
+                    "bg-[#131A35]",
+                    "text-white",
+                    "font-semibold"
+                );
+
+                btn.setAttribute("aria-pressed", "false");
             });
-        }
 
-        filteredReports = reports;
+            button.classList.remove(
+                "bg-[#131A35]",
+                "text-white",
+                "font-semibold"
+            );
 
-        displayReports(filteredReports);
+            button.classList.add(
+                "bg-yellow-400",
+                "text-black",
+                "font-bold"
+            );
+
+            button.setAttribute("aria-pressed", "true");
+
+            applyFilters();
+        });
+    });
+
+    // ==================================================
+    // 14. SEARCH EVENT
+    // ==================================================
+
+    if (browseSearch) {
+        browseSearch.addEventListener("input", applyFilters);
     }
 
     // ==================================================
-    // CLEAR FILTERS
+    // 15. CATEGORY FILTER EVENT
+    // ==================================================
+
+    if (categoryFilter) {
+        categoryFilter.addEventListener("change", applyFilters);
+    }
+
+    // ==================================================
+    // 16. LOCATION FILTER EVENT
+    // ==================================================
+
+    if (locationFilter) {
+        locationFilter.addEventListener("input", applyFilters);
+    }
+
+    // ==================================================
+    // 17. SORT FILTER EVENT
+    // ==================================================
+
+    if (sortFilter) {
+        sortFilter.addEventListener("change", applyFilters);
+    }
+
+    // ==================================================
+    // 18. RESET ALL FILTERS
     // ==================================================
 
     function resetAllFilters() {
 
-        if (browseSearch) {
-            browseSearch.value = "";
-        }
-
-        if (categoryFilter) {
-            categoryFilter.value = "all";
-        }
-
-        if (locationFilter) {
-            locationFilter.value = "all";
-        }
+        if (browseSearch) browseSearch.value = "";
+        if (categoryFilter) categoryFilter.value = "";
+        if (locationFilter) locationFilter.value = "";
 
         if (sortFilter) {
             sortFilter.value = "newest";
         }
 
-        if (statusFilter) {
-            statusFilter.value = "all";
-        }
+        currentStatus = "All";
+
+        statusButtons.forEach(function (button) {
+
+            const isAll =
+                button.dataset.statusFilter === "All";
+
+            button.classList.remove(
+                "bg-yellow-400",
+                "text-black",
+                "font-bold"
+            );
+
+            button.classList.add(
+                "bg-[#131A35]",
+                "text-white",
+                "font-semibold"
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(isAll)
+            );
+
+            if (isAll) {
+
+                button.classList.remove(
+                    "bg-[#131A35]",
+                    "text-white",
+                    "font-semibold"
+                );
+
+                button.classList.add(
+                    "bg-yellow-400",
+                    "text-black",
+                    "font-bold"
+                );
+            }
+        });
 
         applyFilters();
 
@@ -654,159 +921,66 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==================================================
-    // FILTER EVENT LISTENERS
+    // 19. CLEAR FILTER BUTTONS
     // ==================================================
 
-    if (browseSearch) {
-        browseSearch.addEventListener("input", applyFilters);
-    }
-
-    if (categoryFilter) {
-        categoryFilter.addEventListener("change", applyFilters);
-    }
-
-    if (locationFilter) {
-        locationFilter.addEventListener("change", applyFilters);
-    }
-
-    if (sortFilter) {
-        sortFilter.addEventListener("change", applyFilters);
-    }
-
-    if (statusFilter) {
-        statusFilter.addEventListener("change", applyFilters);
-    }
-
     if (clearFilters) {
-        clearFilters.addEventListener("click", resetAllFilters);
+        clearFilters.addEventListener(
+            "click",
+            resetAllFilters
+        );
     }
 
     if (resetSearch) {
-        resetSearch.addEventListener("click", resetAllFilters);
+        resetSearch.addEventListener(
+            "click",
+            resetAllFilters
+        );
     }
 
     // ==================================================
-    // LOAD PUBLIC REPORTS FROM MONGODB
+    // 20. REFRESH WHEN STORAGE CHANGES
     // ==================================================
 
-    async function loadReports() {
+    window.addEventListener("storage", function (event) {
 
-        if (browseItemsGrid) {
+        if (
+            event.key === STORAGE_KEY ||
+            event.key === null
+        ) {
 
-            browseItemsGrid.innerHTML = `
-                <div class="col-span-full text-center py-12 text-white/70">
-                    <div class="text-4xl mb-3">⏳</div>
-                    <p>Loading campus items...</p>
-                </div>
-            `;
+            loadBrowseReports();
+
+            showToast("Browse items updated.");
         }
+    });
 
-        try {
+    // ==================================================
+    // 21. REFRESH WHEN RETURNING TO PAGE
+    // ==================================================
 
-            const response = await fetch(API_URL, {
-                method: "GET",
-                headers: {
-                    "Accept": "application/json"
-                }
-            });
+    window.addEventListener("pageshow", function () {
 
-            const data = await response.json();
+        loadBrowseReports();
+    });
 
-            if (!response.ok || data.success !== true) {
+    document.addEventListener("visibilitychange", function () {
 
-                throw new Error(
-                    data.message || "Unable to load reports."
-                );
-            }
-
-            allReports = Array.isArray(data.reports)
-                ? data.reports.filter(function (report) {
-
-                    const status = String(
-                        report.status || ""
-                    ).toLowerCase();
-
-                    return (
-                        status === "approved" ||
-                        status === "matched"
-                    );
-                })
-                : [];
-
-            if (allReports.length === 0) {
-
-                if (browseItemsGrid) {
-                    browseItemsGrid.innerHTML = "";
-                }
-
-                if (emptyState) {
-                    emptyState.classList.remove("hidden");
-                }
-
-                if (noResults) {
-                    noResults.classList.add("hidden");
-                }
-
-                if (resultsCount) {
-                    resultsCount.textContent = "0 Items Found";
-                }
-
-                return;
-            }
-
-            if (emptyState) {
-                emptyState.classList.add("hidden");
-            }
-
-            applyFilters();
-
-        } catch (error) {
-
-            console.error("Browse Reports Error:", error);
-
-            if (browseItemsGrid) {
-
-                browseItemsGrid.innerHTML = `
-                    <div class="col-span-full bg-[#131A35] border border-red-400/30 rounded-xl p-6 text-center">
-                        <div class="text-4xl mb-3">⚠️</div>
-                        <h3 class="text-white font-bold text-lg mb-2">
-                            Unable to Load Items
-                        </h3>
-                        <p class="text-white/60 text-sm mb-4">
-                            Please make sure the FindIt backend is running.
-                        </p>
-                        <button
-                            type="button"
-                            id="retryBrowseButton"
-                            class="bg-yellow-400 text-[#090F20] font-bold px-5 py-3 rounded-lg"
-                        >
-                            Try Again
-                        </button>
-                    </div>
-                `;
-
-                const retryButton = document.getElementById(
-                    "retryBrowseButton"
-                );
-
-                if (retryButton) {
-                    retryButton.addEventListener(
-                        "click",
-                        loadReports
-                    );
-                }
-            }
-
-            if (resultsCount) {
-                resultsCount.textContent = "Unable to load items";
-            }
+        if (!document.hidden) {
+            loadBrowseReports();
         }
-    }
+    });
 
     // ==================================================
-    // INITIALIZE BROWSE PAGE
+    // 22. INITIAL PAGE LOAD
     // ==================================================
 
-    loadReports();
+    loadBrowseReports();
+
+    console.log("FindIt Browse Page Loaded Successfully!");
+    console.log("Approved Reports Only: Active");
+    console.log("Matched Reports: Kept Separate");
+    console.log("Private Reporter Information: Not Displayed");
+    console.log("Search and Filters: Ready");
 
 });
