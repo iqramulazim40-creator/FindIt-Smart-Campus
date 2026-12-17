@@ -1,11 +1,11 @@
 
- // ==================================================
- // FINDIT - REPORT PAGE JAVASCRIPT
- // MONGODB BACKEND + USER OWNERSHIP
- // IMAGE VALIDATION + MOBILE NAVIGATION
- // STUDENT ONLY REPORT ACCESS
- // ADMIN ACCESS DENIED + REDIRECT
- // ==================================================
+/* ==================================================
+   FINDIT - REPORT PAGE JAVASCRIPT
+   MONGODB BACKEND + USER OWNERSHIP
+   IMAGE VALIDATION + MOBILE NAVIGATION
+   STUDENT ONLY REPORT ACCESS
+   ADMIN ACCESS DENIED + REDIRECT
+================================================== */
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -38,6 +38,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const USER_KEY = "finditCurrentUser";
     const TOKEN_KEY = "finditToken";
+
+    const ACCESS_DENIED_MESSAGE =
+        "Access Denied! This page is only available to Student accounts.";
 
     let currentUser = null;
     let isSubmitting = false;
@@ -121,16 +124,15 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==================================================
-    // ADMIN ACCESS DENIED - STUDENT ONLY PAGE
+    // ADMIN ACCESS DENIED
+    // DIRECT PAGE ACCESS PROTECTION
     // ==================================================
 
     currentUser = getCurrentUser();
 
     if (isAdmin(currentUser)) {
 
-        alert(
-            "Access Denied! This page is only available to Student accounts."
-        );
+        alert(ACCESS_DENIED_MESSAGE);
 
         window.location.replace("Admin-Dashboard.html");
 
@@ -147,7 +149,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const admin = isAdmin(currentUser);
 
-        // Smart Matches visible only to Admin.
         if (smartMatchesNavLink) {
 
             smartMatchesNavLink.classList.toggle(
@@ -157,7 +158,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        // Hide report form for Admin.
         if (reportForm) {
 
             reportForm.classList.toggle(
@@ -167,7 +167,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        // Show Admin notice.
         if (adminReportNotice) {
 
             adminReportNotice.classList.toggle(
@@ -177,7 +176,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        // Show login notice for guests.
         if (loginNotice) {
 
             loginNotice.classList.toggle(
@@ -188,8 +186,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
     }
-
-    currentUser = getCurrentUser();
 
     // ==================================================
     // PRE-FILL USER INFORMATION
@@ -602,14 +598,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 hideMessage();
 
-                // Refresh login session and role.
                 currentUser = getCurrentUser();
 
                 applyRoleBasedAccess();
 
                 const token = getToken();
 
-                // Check login.
                 if (!currentUser || !token) {
 
                     showMessage(
@@ -627,12 +621,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 }
 
-                // Admin cannot submit student reports.
                 if (isAdmin(currentUser)) {
 
-                    alert(
-                        "Access Denied! This page is only available to Student accounts."
-                    );
+                    alert(ACCESS_DENIED_MESSAGE);
 
                     window.location.replace("Admin-Dashboard.html");
 
@@ -640,7 +631,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 }
 
-                // Only Student accounts can submit reports.
                 if (!isStudent(currentUser)) {
 
                     showMessage(
@@ -652,7 +642,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 }
 
-                // Validate report type.
                 const selectedType = document.querySelector(
                     'input[name="reportType"]:checked'
                 );
@@ -668,7 +657,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 }
 
-                // Get form values.
                 const itemName =
                     document.getElementById("itemName");
 
@@ -726,7 +714,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 const descriptionValue =
                     itemDescription.value.trim();
 
-                // Validate contact information.
                 if (
                     !nameValue ||
                     !emailValue ||
@@ -756,7 +743,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 }
 
-                // Validate report fields.
                 if (
                     !itemNameValue ||
                     !categoryValue ||
@@ -797,7 +783,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     let imageData = "";
 
-                    // Validate and compress image.
                     if (selectedImage) {
 
                         const allowedTypes = [
@@ -835,7 +820,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     }
 
-                    // Check session again before API request.
                     currentUser = getCurrentUser();
 
                     const currentToken = getToken();
@@ -848,7 +832,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     }
 
-                    // Recheck role before sending data.
                     if (isAdmin(currentUser)) {
 
                         throw new Error(
@@ -865,7 +848,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     }
 
-                    // Prepare report data for backend.
                     const reportData = {
 
                         reportType: selectedType.value,
@@ -890,7 +872,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     };
 
-                    // Send report to MongoDB backend.
                     const response = await fetch(API_URL, {
 
                         method: "POST",
@@ -908,7 +889,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     });
 
-                    // Read backend response.
                     let result;
 
                     try {
@@ -957,7 +937,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     }
 
-                    // Get MongoDB report ID.
                     const savedReport = result.report || {};
 
                     const reportId =
@@ -965,7 +944,6 @@ document.addEventListener("DOMContentLoaded", function () {
                         savedReport.id ||
                         "Submitted";
 
-                    // Show success message.
                     showMessage(
                         "Your report has been submitted successfully! " +
                         "Your Report ID is " + reportId +
@@ -973,7 +951,6 @@ document.addEventListener("DOMContentLoaded", function () {
                         true
                     );
 
-                    // Reset form.
                     reportForm.reset();
 
                     fillUserInformation();
