@@ -11,7 +11,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const STORAGE_KEY = "finditReports";
     const USER_KEY = "finditCurrentUser";
+    const TOKEN_KEY = "finditToken";
     const NOTIFICATION_KEY = "finditNotifications";
+
+    const API_URL =
+        "https://findit-smart-campus-production-8e2cb518.up.railway.app/api/reports";
+
+    let reportsCache = [];
 
 
     // ================= ELEMENTS =================
@@ -126,21 +132,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function getReports() {
 
-        try {
-
-            const data = JSON.parse(
-                localStorage.getItem(STORAGE_KEY) || "[]"
-            );
-
-            return Array.isArray(data) ? data : [];
-
-        } catch (error) {
-
-            console.error("Unable to read reports:", error);
-
-            return [];
-
-        }
+        return reportsCache;
 
     }
 
@@ -155,8 +147,6 @@ document.addEventListener("DOMContentLoaded", function () {
             return false;
         }
 
-        // Match registered email fields.
-
         const reportEmails = [
             report.userEmail,
             report.email
@@ -166,23 +156,26 @@ document.addEventListener("DOMContentLoaded", function () {
                 return String(email).trim().toLowerCase();
             });
 
-
         if (reportEmails.includes(currentUserEmail)) {
             return true;
         }
 
-
-        // Match ownership IDs where available.
-
         if (currentUserId) {
 
+            const reportUserId =
+                report.userId && typeof report.userId === "object"
+                    ? report.userId._id
+                    : report.userId;
+
             const reportIds = [
-                report.userId,
+                reportUserId,
                 report.ownerId,
                 report.createdById
             ]
                 .filter(Boolean)
-                .map(String);
+                .map(function (id) {
+                    return String(id).trim();
+                });
 
             if (reportIds.includes(currentUserId)) {
                 return true;
@@ -896,26 +889,82 @@ document.addEventListener("DOMContentLoaded", function () {
     // LOAD PERSONAL DASHBOARD
     // ==================================================
 
-    function loadDashboard() {
+    async function loadDashboard() {
 
-        // Always get reports belonging to the current user.
+        try {
 
-        const myReports = getMyReports();
+            const token = localStorage.getItem(TOKEN_KEY);
 
-        updateStatistics(myReports);
+            if (!token) {
+                window.location.replace("Login.html");
+                return;
+            }
 
-        displayRecentReports(myReports);
+            const response = await fetch(API_URL, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                }
+            });
 
-        updateNotificationCount();
+            let data = {};
 
+            try {
+                data = await response.json();
+            } catch (error) {
+                data = {};
+            }
 
-        console.log(
-            "Personal Dashboard loaded.",
-            "Current user:",
-            currentUserEmail,
-            "User reports:",
-            myReports.length
-        );
+            if (response.status === 401) {
+                localStorage.removeItem(TOKEN_KEY);
+                localStorage.removeItem(USER_KEY);
+
+                alert("Session expired. Please login again.");
+                window.location.replace("Login.html");
+                return;
+            }
+
+            if (!response.ok || data.success === false) {
+                throw new Error(
+                    data.message || "Unable to load reports."
+                );
+            }
+
+            reportsCache = Array.isArray(data.reports)
+                ? data.reports
+                : [];
+
+            const myReports = getMyReports();
+
+            updateStatistics(myReports);
+            displayRecentReports(myReports);
+            updateNotificationCount();
+
+            console.log(
+                "Personal Dashboard loaded from Railway.",
+                "Current user:",
+                currentUserEmail,
+                "Backend reports:",
+                reportsCache.length,
+                "User reports:",
+                myReports.length
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Dashboard Reports Loading Error:",
+                error
+            );
+
+            updateNotificationCount();
+
+            showToast(
+                "Unable to load reports. Please refresh the page."
+            );
+
+        }
 
     }
 
