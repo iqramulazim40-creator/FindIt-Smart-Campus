@@ -4,6 +4,7 @@
 // APPROVED + ADMIN-VERIFIED MATCHED REPORTS ONLY
 // SEARCH, FILTER, SORT & ITEM DETAILS
 // PUBLIC INFORMATION ONLY
+// DUPLICATE REPORT PROTECTION
 // ==================================================
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -64,10 +65,6 @@ document.addEventListener("DOMContentLoaded", function () {
         );
     }
 
-    retryButton.addEventListener("click", function () {
-        loadBrowseReports();
-    });
-
     // ==================================================
     // 2. VARIABLES
     // ==================================================
@@ -75,6 +72,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let currentStatus = "All";
     let reports = [];
     let toastTimer = null;
+    let isLoadingReports = false;
 
     // ==================================================
     // 3. GET REPORTS
@@ -112,7 +110,6 @@ document.addEventListener("DOMContentLoaded", function () {
             .trim()
             .toLowerCase();
 
-        // Only Admin-approved or Admin-verified matched reports
         return status === "approved" || status === "matched";
     }
 
@@ -313,6 +310,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         card.className =
             "item-card bg-[#131A35] border border-white/10 rounded-2xl overflow-hidden hover:border-yellow-400 transition";
+
+        // Database ID - used to identify duplicate cards
+        card.dataset.reportId = String(
+            report.id || report._id || ""
+        );
 
         // Public filter information only
         card.dataset.status = String(
@@ -556,6 +558,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!browseItemsGrid) return;
 
+        // Prevent simultaneous loading requests
+        if (isLoadingReports) {
+            return;
+        }
+
+        isLoadingReports = true;
+
         loadError.classList.add("hidden");
         browseItemsGrid.replaceChildren();
 
@@ -595,18 +604,54 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
             }
 
-            reports = data.reports
-                .filter(function (report) {
-                    return isPublicReport(report);
-                })
-                .map(function (report) {
-                    return {
+            // Keep only approved and matched reports.
+            // Remove duplicate records using MongoDB database ID.
+
+            const uniqueReports = new Map();
+
+            data.reports.forEach(function (report) {
+
+                if (!isPublicReport(report)) return;
+
+                const reportId = String(
+                    report.id || report._id || ""
+                ).trim();
+
+                // Reports without a database ID are not displayed.
+                if (!reportId) {
+                    console.warn(
+                        "Public report skipped: Database ID unavailable.",
+                        report
+                    );
+                    return;
+                }
+
+                if (!uniqueReports.has(reportId)) {
+
+                    uniqueReports.set(reportId, {
                         ...report,
-                        id: report.id || report._id
-                    };
-                });
+                        id: reportId
+                    });
+
+                }
+
+            });
+
+            reports = Array.from(uniqueReports.values());
+
+            // Display each unique report only once.
+
+            const displayedIds = new Set();
 
             reports.forEach(function (report) {
+
+                const reportId = String(report.id);
+
+                if (displayedIds.has(reportId)) {
+                    return;
+                }
+
+                displayedIds.add(reportId);
 
                 browseItemsGrid.appendChild(
                     createItemCard(report)
@@ -615,8 +660,18 @@ document.addEventListener("DOMContentLoaded", function () {
             });
 
             console.log(
-                "Public reports loaded from Railway:",
+                "Public reports received from Railway:",
+                data.reports.length
+            );
+
+            console.log(
+                "Unique public reports displayed:",
                 reports.length
+            );
+
+            console.log(
+                "Duplicate reports removed:",
+                data.reports.length - reports.length
             );
 
             loadError.classList.add("hidden");
@@ -641,8 +696,16 @@ document.addEventListener("DOMContentLoaded", function () {
             if (resultsCount) {
                 resultsCount.textContent = "Unable to load items";
             }
+
+        } finally {
+
+            // Allow future refresh requests
+            isLoadingReports = false;
+
         }
     }
+
+    // ==================================================
     // 11. SORT ITEMS
     // ==================================================
 
@@ -972,7 +1035,15 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // ==================================================
-    // 22. INITIAL PAGE LOAD
+    // 22. RETRY BUTTON
+    // ==================================================
+
+    retryButton.addEventListener("click", function () {
+        loadBrowseReports();
+    });
+
+    // ==================================================
+    // 23. INITIAL PAGE LOAD
     // ==================================================
 
     loadBrowseReports();
@@ -980,6 +1051,7 @@ document.addEventListener("DOMContentLoaded", function () {
     console.log("FindIt Browse Page Loaded Successfully!");
     console.log("Approved Reports Only: Active");
     console.log("Matched Reports: Kept Separate");
+    console.log("Duplicate Report Protection: Active");
     console.log("Private Reporter Information: Not Displayed");
     console.log("Search and Filters: Ready");
 
